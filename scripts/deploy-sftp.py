@@ -9,7 +9,7 @@ import tempfile
 
 import paramiko
 
-DEPLOY_PATHS = ("themes/", "plugins/mntec-modules/", "plugins/mntec-resources/")
+DEPLOY_PATHS = ("themes/", "plugins/mntec-modules/", "plugins/mntec-resources/", "plugins/mnt-ec-programs/")
 
 
 def main():

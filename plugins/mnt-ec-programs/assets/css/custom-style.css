@@ -1,0 +1,35 @@
+.single-div {
+    width: 100%;
+    margin-bottom: 20px;
+}
+.label-div {
+    width: 30%;
+}
+.field-div {
+    width: 70%;
+}
+.single-div {
+    width: 100%;
+    margin-bottom: 20px;
+    display: flex;
+}
+.single-div select {
+    max-width: 100%;
+    width: 100%;
+}
+.single-div input {
+    width: 100%;
+}
+li.listing-li a {
+    text-decoration: none !important;
+}
+
+select#newprogram-type_parent,
+select#newindustries_parent,
+select#newminority-designation_parent,
+select#newpublic-private_parent {
+    display: none;
+}
+.post-type-mnt-ec-programs:not(.taxonomy-community-of-practice) .form-field.term-parent-wrap {
+    display: none;
+}

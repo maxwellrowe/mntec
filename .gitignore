@@ -1,4 +1,5 @@
 /plugins/*
 !/plugins/mntec-modules/
 !/plugins/mntec-resources/
+!/plugins/mnt-ec-programs/
 .DS_Store

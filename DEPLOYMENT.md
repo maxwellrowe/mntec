@@ -1,7 +1,7 @@
 # SFTP deployment
 
-The `Deploy themes and custom plugins via SFTP` workflow uploads tracked `themes/`, `plugins/mntec-modules/`, and `plugins/mntec-resources/` files to staging on pushes
-to `main` that change themes, either custom plugin, or deployment code. It also supports manual runs
+The `Deploy themes and custom plugins via SFTP` workflow uploads tracked `themes/`, `plugins/mntec-modules/`, `plugins/mntec-resources/`, and `plugins/mnt-ec-programs/` files to staging on pushes
+to `main` that change themes, any allowlisted custom plugin, or deployment code. It also supports manual runs
 from GitHub's **Actions** tab (select `main`). PHP syntax is checked first.
 
 ## GitHub setup
@@ -117,3 +117,34 @@ MNTEC_TEST_WP_ROOT=/path/to/disposable/wordpress php scripts/test-resources.php
 The script creates and removes its own fixtures. Do not run it against production.
 Development verification used a temporary WordPress installation with SQLite; staging
 remains the check for WPX's database, third-party integrations, and desktop/mobile visuals.
+
+## Programs: Community of Practice
+
+`mnt-ec-programs` is now tracked and included in the same SFTP deployment. Version
+1.1.0 adds the hierarchical `community-of-practice` taxonomy with a native WordPress
+color picker on the add/edit term screens; it does not require ACF for term colors.
+
+After deployment, open **MNT EC Programs → Community of Practice**, create the terms,
+choose their label background colors, and assign them to program/industry listings.
+Multiple terms produce multiple pills alongside the existing program/industry label.
+Uncolored terms use gray; each pill chooses black or white text for contrast. The
+community dropdown appears next to Program Type and applies to both map markers and
+list results. Parent selections include descendants; the two taxonomy filters and
+Hide Industry combine with AND. Existing location searching remains available.
+
+The next WordPress admin request refreshes taxonomy rewrite rules once, including
+when the plugin was already active before SFTP upload. Existing shortcodes remain
+`[MNT_EC_MAPS]` and `[MNT_EC_Programs]`; no page replacement is needed.
+
+The plugin no longer enables WordPress's global database repair mode. The new filter
+also handles empty listing results without triggering the list-search JavaScript error.
+
+With the same disposable WordPress setup described above and this plugin active:
+
+```sh
+MNTEC_TEST_WP_ROOT=/path/to/disposable/wordpress php scripts/test-programs.php
+```
+
+The 23 integration checks cover hierarchy, combined map/list filtering, dropdown state,
+color permissions/validation, contrast, multiple labels, and empty results. Live Google
+Maps behavior and desktop/mobile visuals should be checked on staging.
