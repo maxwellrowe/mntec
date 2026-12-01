@@ -432,7 +432,9 @@ i.fa.fa-graduation-cap.not-partner {
     display: flex;
     align-items: center;
     gap: 10px;
-	min-width: 180px;
+}
+.map-search-form .search-input.checkbox.community-filter {
+    margin-left: 1rem;
 }
 .map-search-form input#search-location::placeholder {
     color: #FFF !important;
