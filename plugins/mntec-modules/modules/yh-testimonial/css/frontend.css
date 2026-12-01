@@ -1,0 +1,20 @@
+.yh-testimonial-quote {
+	font-size: 1.2rem;
+	font-family: 'Bitter', serif;
+	font-style: italic;
+	font-weight: normal;
+	line-height: 1.3;
+}
+
+.yh-testimonial {
+	text-align: center;
+	max-width: 40rem;
+	margin: 0 auto;
+}
+
+.yh-testimonial svg {
+	display: block;
+	max-width: 3rem;
+	height: auto;
+	margin: 1rem auto;
+}

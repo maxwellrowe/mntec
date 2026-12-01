@@ -1,2 +1,4 @@
-/plugins/
+/plugins/*
+!/plugins/mntec-modules/
+!/plugins/mntec-resources/
 .DS_Store

@@ -1,4 +1,4 @@
-"""Upload tracked themes to an existing remote wp-content directory over SFTP."""
+"""Upload tracked themes and approved custom plugins to remote wp-content."""
 
 import os
 from pathlib import Path
@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 
 import paramiko
+
+DEPLOY_PATHS = ("themes/", "plugins/mntec-modules/", "plugins/mntec-resources/")
 
 
 def main():
@@ -24,10 +26,10 @@ def main():
     if not remote_root.startswith("/") or posixpath.normpath(remote_root) == "/":
         raise SystemExit("SFTP_REMOTE_PATH must be an absolute path to wp-content, not /.")
 
-    files = subprocess.check_output(["git", "ls-files", "-z", "--", "themes/"])
+    files = subprocess.check_output(["git", "ls-files", "-z", "--", *DEPLOY_PATHS])
     paths = [Path(os.fsdecode(name)) for name in files.split(b"\0") if name]
     if not paths or any(path.is_symlink() or not path.is_file() for path in paths):
-        raise SystemExit("Expected regular tracked theme files; missing files and symlinks are unsupported.")
+        raise SystemExit("Expected regular tracked deployment files; missing files and symlinks are unsupported.")
 
     with tempfile.TemporaryDirectory() as temporary, paramiko.SSHClient() as client:
         known_hosts = Path(temporary) / "known_hosts"
@@ -59,7 +61,7 @@ def main():
                     directories.add(directory)
                 sftp.put(str(path), path.as_posix(), confirm=True)
                 print(f"Uploaded {path}")
-    print(f"Deployment complete: {len(paths)} theme files uploaded.")
+    print(f"Deployment complete: {len(paths)} theme and custom plugin files uploaded.")
 
 
 if __name__ == "__main__":

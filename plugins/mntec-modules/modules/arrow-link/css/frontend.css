@@ -1,0 +1,45 @@
+.yh-bullet {
+	
+}
+
+.yh-bullet-title {
+	position: relative;
+}
+
+.yh-bullet-title .yh-bullet-item {
+	width: 3rem;
+	text-align: center;
+	line-height: 3rem;
+	display: block;
+	float: left;
+}
+
+.yh-bullet-title .yh-bullet-item span {
+	display: block;
+	z-index: 3;
+	position: relative;
+	color: #fff;
+	font-family: 'Bitter', serif;
+}
+
+.yh-bullet-title-text {
+	margin-left: 4rem;
+    float: none;
+    font-size: 1.5rem;
+    font-family: 'Bitter', serif;
+    font-weight: bold;
+}
+
+.yh-bullet-title svg {
+	width: 3rem;
+	height: auto;
+	position: absolute;
+	top:0;
+	left:0;
+	z-index: 2;
+}
+
+.yh-bullet-content {
+	margin-left: 4rem;
+	clear: both;
+}

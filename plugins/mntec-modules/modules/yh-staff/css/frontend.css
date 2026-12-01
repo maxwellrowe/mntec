@@ -1,0 +1,78 @@
+.yh-card {
+	box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.33);
+	border-radius: 5px;
+		-moz-border-radius: 5px;
+		-webkit-border-radius: 5px;
+}
+
+.yh-card.yh-staff-card {
+	background-color: #f2f2f2;
+	padding: 1rem;
+}
+
+.yh-card.yh-staff-card .yh-staff-name a {
+	color: #024d69;
+	font-size: 1.3rem;
+	margin-bottom: 0;
+	font-family: 'Bitter',serif;
+}
+
+.yh-card.yh-staff-card .yh-staff-title {
+	font-size: .85rem;
+	line-height: 1;
+}
+
+.yh-card.yh-staff-card .yh-staff-email a {
+	font-weight: normal;
+	font-size: 1rem;
+	display: block;
+	margin-top: .7rem;
+}
+
+.yh-card.yh-staff-card .yh-staff-email i {
+	font-size: .8rem;
+}
+
+.yh-card-image {
+	height: 13rem;
+	width: 100%;
+	background-position: center center;
+	background-size: cover;
+	background-repeat: no-repeat;
+	border-top-left-radius: 5px;
+	border-top-right-radius: 5px;
+}
+
+.yh-card-content {
+	color: #fff;
+	padding: 2rem;
+	border-radius: 5px;
+		-moz-border-radius: 5px;
+		-webkit-border-radius: 5px;
+}
+
+.yh-card-content.yh-card-remove-border-top-radius {
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+		-webkit-border-radius: 0px 0px 5px 5px
+		-moz-border-radius: 0px 0px 5px 5px;
+}
+
+.yh-card-content p a {
+	color:#fff;
+	text-decoration: underline;
+}
+
+.yh-card-content p a:hover {
+	opacity: .8;
+}
+
+.yh-card p a.button,
+.yh-card a.button {
+	text-decoration: none;
+}
+
+.yh-card p a.button:hover,
+.yh-card a.button:hover {
+	opacity: 1;
+}
