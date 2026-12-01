@@ -507,10 +507,8 @@ li.listing-li a {
 .map-search-form select:focus-visible { outline:2px solid #F7ED38; outline-offset:3px; }
 @media screen and (max-width:767px) {
     .mnt-ec-listing-labels { max-width:100%; justify-content:flex-start; }
-    .map-search-form .community-filter { margin-left:100px; width:calc(100% - 100px); }
-    .map-search-form .community-filter select { min-width:0; }
 }
 
-/* Keep both filter dropdowns and location search capped at every breakpoint. */
+/* Keep the filter dropdown and location search capped at every breakpoint. */
 .map-search-form .search-input select,
 .map-search-form .search-input input[type="text"] { max-width:200px; min-width:0; }

@@ -121,16 +121,21 @@ remains the check for WPX's database, third-party integrations, and desktop/mobi
 ## Programs: Community of Practice
 
 `mnt-ec-programs` is now tracked and included in the same SFTP deployment. Version
-1.1.0 adds the hierarchical `community-of-practice` taxonomy with a native WordPress
+1.1.2 supports the hierarchical `community-of-practice` taxonomy with a native WordPress
 color picker on the add/edit term screens; it does not require ACF for term colors.
 
-After deployment, open **MNT EC Programs → Community of Practice**, create the terms,
-choose their label background colors, and assign them to program/industry listings.
-Multiple terms produce multiple pills alongside the existing program/industry label.
-Uncolored terms use gray; each pill chooses black or white text for contrast. The
-community dropdown appears next to Program Type and applies to both map markers and
-list results. Parent selections include descendants; the two taxonomy filters and
-Hide Industry combine with AND. Existing location searching remains available.
+After deployment, open **MNT EC Programs → Community of Practice** and ensure a term
+with the exact slug `cop-member` exists. Choose its label background color and assign
+it directly to member program/industry listings. Only this term produces a CoP pill,
+placed before the program/industry label; other communities and child-only assignments
+do not produce a membership badge. Uncolored membership terms use gray, with automatic
+black or white text for contrast.
+
+The **CoP Member** checkbox replaces the community dropdown and filters both map
+markers and listings to direct `cop-member` assignments. Unchecking it shows both
+members and nonmembers. Program Type and Hide Industry still combine with AND, location
+search remains available, and listings sort by title A–Z. The dropdown and location
+input are capped at 200px. Old community dropdown query parameters are ignored.
 
 The next WordPress admin request refreshes taxonomy rewrite rules once, including
 when the plugin was already active before SFTP upload. Existing shortcodes remain
@@ -145,6 +150,6 @@ With the same disposable WordPress setup described above and this plugin active:
 MNTEC_TEST_WP_ROOT=/path/to/disposable/wordpress php scripts/test-programs.php
 ```
 
-The 23 integration checks cover hierarchy, combined map/list filtering, dropdown state,
-color permissions/validation, contrast, multiple labels, and empty results. Live Google
+The 25 integration checks cover direct membership, combined map/list filtering, checkbox
+state, color permissions/validation, contrast, badge visibility, and empty results. Live Google
 Maps behavior and desktop/mobile visuals should be checked on staging.

@@ -72,11 +72,14 @@ function mnt_ec_program_filter_value($key) {
 function mnt_ec_program_query_args() {
     $args = array('post_type' => 'mnt-ec-programs', 'post_status' => 'publish', 'orderby' => array('title' => 'ASC', 'ID' => 'ASC'), 'posts_per_page' => -1);
     $tax_query = array('relation' => 'AND');
-    foreach (array('search-program-type' => 'program-type', 'search-community-of-practice' => 'community-of-practice') as $key => $taxonomy) {
+    foreach (array('search-program-type' => 'program-type') as $key => $taxonomy) {
         $value = mnt_ec_program_filter_value($key);
         if (ctype_digit($value) && (int) $value > 0) {
             $tax_query[] = array('taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => array((int) $value), 'include_children' => true);
         }
+    }
+    if (mnt_ec_program_filter_value('search-cop-member') === 'yes') {
+        $tax_query[] = array('taxonomy' => 'community-of-practice', 'field' => 'slug', 'terms' => array('cop-member'), 'include_children' => false);
     }
     if (count($tax_query) > 1) { $args['tax_query'] = $tax_query; }
     if (mnt_ec_program_filter_value('search-hide-industry') !== '') {
@@ -100,6 +103,7 @@ function mnt_ec_community_labels($post_id) {
     if (!$terms || is_wp_error($terms)) { return ''; }
     $html = '';
     foreach ($terms as $term) {
+        if ($term->slug !== 'cop-member') { continue; }
         $color = sanitize_hex_color(get_term_meta($term->term_id, 'mnt_ec_community_color', true)) ?: '#E3E3E3';
         $html .= '<span class="additional-label community-of-practice-label" style="background-color:' . esc_attr($color) . ';color:' . esc_attr(mnt_ec_community_text_color($color)) . '"><span class="screen-reader-text">Community of Practice: </span>' . esc_html($term->name) . '</span>';
     }

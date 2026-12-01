@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MNT EC Programs
  * Description: This is a simple WordPress plugin.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Ifox Solutions
  */
 
@@ -18,7 +18,7 @@ add_action('admin_enqueue_scripts', 'enqueue_admin_styles');
 
 /* Front-End Design css */
 function enqueue_plugin_scripts() {
-	wp_enqueue_style('shortcode-style', plugin_dir_url(__FILE__) . 'assets/css/shortcode.css', array(), '1.1.1');
+	wp_enqueue_style('shortcode-style', plugin_dir_url(__FILE__) . 'assets/css/shortcode.css', array(), '1.1.2');
 }
 add_action('wp_enqueue_scripts', 'enqueue_plugin_scripts');
 
@@ -1126,15 +1126,9 @@ function MNT_EC_MAPS_shortcode( $atts ) {
 
     $output .= '</select>';
     $output .= '</div>';
-    $output .= '<div class="search-input community-filter">';
-    $community_dropdown = wp_dropdown_categories(array(
-        'taxonomy' => 'community-of-practice', 'name' => 'search-community-of-practice',
-        'id' => 'search-community-of-practice', 'show_option_all' => 'Community of Practice (all)',
-        'hide_empty' => false, 'hierarchical' => true, 'orderby' => 'name',
-        'selected' => absint(mnt_ec_program_filter_value('search-community-of-practice')),
-        'echo' => false,
-    ));
-    $output .= str_replace('<select ', '<select aria-label="Community of Practice" onchange="this.form.submit()" ', $community_dropdown);
+    $output .= '<div class="search-input checkbox community-filter">';
+    $output .= '<input type="checkbox" value="yes" name="search-cop-member" id="search-cop-member" onchange="this.form.submit()" ' . checked(mnt_ec_program_filter_value('search-cop-member'), 'yes', false) . '>';
+    $output .= '<label class="checkbox-label" for="search-cop-member">CoP Member</label>';
     $output .= '</div>';
 
 	$output .= '</div>';
