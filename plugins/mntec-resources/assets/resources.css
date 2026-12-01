@@ -1,0 +1,46 @@
+.mntec-resources,.mntec-resource-single,.mntec-resource-related{--resource-border:#ccc;--resource-ink:#071711;--resource-yellow:#f7ed38;color:var(--resource-ink)}
+.mntec-resource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mntec-resource-card{border:1px solid var(--resource-border,#ccc);background:#fff;min-width:0;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.mntec-resource-card:hover,.mntec-resource-card:focus-within{border-color:#071711;box-shadow:0 3px 10px #07171112}
+.mntec-resource-card-body{padding:1.25rem;display:flex;flex-direction:column;flex:1;gap:.85rem}
+.mntec-resource-card h2{font-weight:700;line-height:1.35;margin:0}
+.mntec-resource-card h2 a{color:inherit;text-decoration:none}
+.mntec-resource-card h2 a:hover{text-decoration:underline;text-decoration-color:#a79f00;text-underline-offset:4px}
+.mntec-resource-card p{font-size:.95rem;line-height:1.55;margin:0}
+.mntec-resource-card-footer{margin-top:auto;display:flex;flex-direction:column;gap:.6rem}
+.mntec-resource-card time,.mntec-resource-dates{font-size:.875rem;color:#595959}
+.mntec-resource-badges,.mntec-resource-audiences{display:flex;flex-wrap:wrap;gap:.35rem}
+.mntec-resource-badge{display:inline-block;border-radius:20px;padding:.2rem .65rem;background:#f1f2f3;color:#26332d;font-size:.875rem;line-height:1.5;text-decoration:none!important}
+a.mntec-resource-badge:hover{background:#f7ed38;color:#071711}
+.mntec-resource-image img{width:100%;height:auto;aspect-ratio:7/4;object-fit:cover}
+.mntec-resource-filters{padding:1.25rem;background:#f6f6f6;border-top:3px solid #071711;margin-bottom:1.5rem}
+.mntec-resource-filters h2{font-weight:700;margin-bottom:1rem}
+.mntec-resource-filter-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;align-items:start}
+.mntec-resource-filter{background:#fff;border:1px solid #ccc;padding:.75rem}
+.mntec-resource-filter summary{cursor:pointer;font-weight:600}
+.mntec-resource-filter fieldset{border:0;margin:.75rem 0 0;padding:0;max-height:240px;overflow:auto}
+.mntec-resource-filter label{display:flex;gap:.5rem;align-items:baseline;margin:.4rem 0;font-size:.95rem}
+.mntec-resource-filter input{flex-shrink:0;accent-color:#071711}
+.mntec-resource-filter-actions{display:flex;gap:1rem;align-items:center;margin-top:1rem}
+.mntec-resource-count{font-size:.95rem;color:#595959}
+.mntec-resource-pagination{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0}
+.mntec-resource-pagination .page-numbers{display:inline-block;border:1px solid #ccc;padding:.5rem .85rem;color:#071711}
+.mntec-resource-pagination .current{background:#071711;color:#fff}
+.mntec-resources a:focus-visible,.mntec-resources button:focus-visible,.mntec-resources summary:focus-visible,.mntec-resource-single a:focus-visible{outline:3px solid #006998;outline-offset:3px}
+.mntec-resource-single h1{font-weight:700;margin-bottom:1.25rem}
+.mntec-resource-single-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,3fr);gap:2rem}
+.mntec-resource-single-image{width:100%;height:auto;margin-bottom:1.5rem}
+.mntec-resource-metadata{border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:1.25rem 0;margin:0 0 1.5rem}
+.mntec-resource-metadata dt{font-weight:700;margin-top:.8rem;font-size:.95rem}
+.mntec-resource-metadata dt:first-child{margin-top:0}
+.mntec-resource-metadata dd{margin:.4rem 0 0;display:flex;gap:.35rem;flex-wrap:wrap}
+.mntec-resource-files{list-style:none;padding:0;margin:0 0 1.5rem}
+.mntec-resource-files li{padding:.75rem 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+.mntec-resource-files small{display:block;color:#595959}
+.mntec-resource-summary{font-size:1.1rem;line-height:1.7;overflow-wrap:anywhere}
+.mntec-resource-summary img{max-width:100%;height:auto}
+.mntec-resource-related{border-top:1px solid #ccc;padding-top:2rem;margin-top:3rem}
+.mntec-resource-related>h2{margin-bottom:1.25rem}
+.mntec-resource-archive{padding:1.5rem 0 3rem}
+@media(max-width:991px){.mntec-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mntec-resource-filter-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:575px){.mntec-resource-grid,.mntec-resource-filter-groups,.mntec-resource-single-layout{grid-template-columns:minmax(0,1fr)}.mntec-resource-single-layout{gap:1.25rem}}

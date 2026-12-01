@@ -1,0 +1,172 @@
+<?php
+defined('ABSPATH') || exit;
+
+/** Normalize Beaver Builder comma-separated IDs and request arrays. */
+function mntec_resource_ids($value) {
+    if (is_string($value)) { $value = explode(',', $value); }
+    if (!is_array($value)) { return array(); }
+    return array_values(array_unique(array_filter(array_map(function ($id) {
+        return is_scalar($id) && ctype_digit((string) $id) ? absint($id) : 0;
+    }, array_slice($value, 0, 100)))));
+}
+
+/** Fixed clauses and visitor clauses deliberately remain separate, even for the same taxonomy. */
+function mntec_resources_query_args($fixed, $selected, $page = 1, $per_page = 12, $post_types = 'resource') {
+    $tax_query = array('relation' => 'AND');
+    foreach (array($fixed, $selected) as $filters) {
+        foreach (mntec_resource_taxonomies() as $taxonomy => $label) {
+            $ids = mntec_resource_ids(isset($filters[$taxonomy]) ? $filters[$taxonomy] : array());
+            if ($ids) {
+                $tax_query[] = array('taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $ids, 'operator' => 'IN', 'include_children' => true);
+            }
+        }
+    }
+    return array(
+        'post_type' => $post_types, 'post_status' => 'publish',
+        'orderby' => array('modified' => 'DESC', 'ID' => 'DESC'),
+        'posts_per_page' => max(1, min(48, (int) $per_page)), 'paged' => max(1, (int) $page),
+        'ignore_sticky_posts' => true, 'tax_query' => count($tax_query) > 1 ? $tax_query : array(),
+    );
+}
+
+function mntec_resource_terms($post_id, $taxonomy) {
+    $terms = get_the_terms($post_id, $taxonomy);
+    return is_array($terms) ? $terms : array();
+}
+
+function mntec_resource_term_links($post_id, $taxonomy) {
+    foreach (mntec_resource_terms($post_id, $taxonomy) as $term) {
+        $url = get_term_link($term);
+        if (!is_wp_error($url)) {
+            echo '<a class="mntec-resource-badge" href="' . esc_url($url) . '">' . esc_html($term->name) . '</a> ';
+        }
+    }
+}
+
+function mntec_resource_card($post_id, $show_image = false) {
+    $is_resource = get_post_type($post_id) === 'resource';
+    $summary = $is_resource && function_exists('get_field') ? get_field('resource_introduction_and_summary', $post_id) : get_the_excerpt($post_id);
+    ?>
+    <article class="mntec-resource-card">
+        <?php if ($show_image && has_post_thumbnail($post_id)) : ?>
+            <a class="mntec-resource-image" href="<?php echo esc_url(get_permalink($post_id)); ?>" tabindex="-1" aria-hidden="true"><?php echo get_the_post_thumbnail($post_id, 'resource_feat', array('alt' => '', 'loading' => 'lazy')); ?></a>
+        <?php endif; ?>
+        <div class="mntec-resource-card-body">
+            <h2 class="h5"><a href="<?php echo esc_url(get_permalink($post_id)); ?>"><?php echo esc_html(get_the_title($post_id)); ?></a></h2>
+            <div class="mntec-resource-badges">
+                <?php if ($is_resource) { mntec_resource_term_links($post_id, 'resource_category'); mntec_resource_term_links($post_id, 'resource_type'); }
+                else { $type = get_post_type_object(get_post_type($post_id)); if ($type) { echo '<span class="mntec-resource-badge">' . esc_html($type->labels->singular_name) . '</span>'; } } ?>
+            </div>
+            <?php if ($summary) : ?><p><?php echo esc_html(wp_trim_words(wp_strip_all_tags(strip_shortcodes($summary)), 24)); ?></p><?php endif; ?>
+            <div class="mntec-resource-card-footer">
+                <?php if ($is_resource) : ?><div class="mntec-resource-badges"><?php mntec_resource_term_links($post_id, 'resource_access'); mntec_resource_term_links($post_id, 'resource_language'); ?></div><?php endif; ?>
+                <div class="mntec-resource-audiences"><?php mntec_resource_term_links($post_id, 'audience'); ?></div>
+                <time datetime="<?php echo esc_attr(get_post_modified_time('c', false, $post_id)); ?>">Updated <?php echo esc_html(get_the_modified_date(get_option('date_format'), $post_id)); ?></time>
+            </div>
+        </div>
+    </article>
+    <?php
+}
+
+/** Preserve other modules' GET state when submitting this module's form. */
+function mntec_resources_hidden_inputs($values, $prefix = '', $depth = 0) {
+    if ($depth > 4) { return; }
+    foreach (array_slice($values, 0, 100, true) as $key => $value) {
+        $name = $prefix === '' ? (string) $key : $prefix . '[' . $key . ']';
+        if (is_array($value)) { mntec_resources_hidden_inputs($value, $name, $depth + 1); }
+        elseif (is_scalar($value)) { echo '<input type="hidden" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '">'; }
+    }
+}
+
+function mntec_resources_listing($options = array()) {
+    $options = wp_parse_args($options, array('id' => 'resources', 'fixed' => array(), 'visible' => array_keys(mntec_resource_taxonomies()), 'per_page' => 12, 'show_image' => false, 'post_types' => 'resource'));
+    $id = 'mntec-resources-' . sanitize_key($options['id']);
+    $key = 'mr_' . sanitize_key($options['id']);
+    $request = isset($_GET[$key]) && is_array($_GET[$key]) ? wp_unslash($_GET[$key]) : array();
+    $selected = array();
+    foreach (array_intersect($options['visible'], array_keys(mntec_resource_taxonomies())) as $taxonomy) {
+        $selected[$taxonomy] = mntec_resource_ids(isset($request[$taxonomy]) ? $request[$taxonomy] : array());
+    }
+    $page = isset($request['page']) && is_scalar($request['page']) ? max(1, absint($request['page'])) : 1;
+    $args = mntec_resources_query_args($options['fixed'], $selected, $page, $options['per_page'], $options['post_types']);
+    $query = new WP_Query($args);
+    // Clamp stale bookmarks after content removal, without dropping their filters.
+    // WP_Query does not populate found_posts for an empty page, so count from page one.
+    if ($page > 1 && !$query->post_count) {
+        $args['paged'] = 1;
+        $query = new WP_Query($args);
+        $page = max(1, (int) $query->max_num_pages);
+        if ($page > 1) {
+            $args['paged'] = $page;
+            $query = new WP_Query($args);
+        }
+    }
+    $base_url = remove_query_arg($key);
+    ?>
+    <section class="mntec-resources" id="<?php echo esc_attr($id); ?>" aria-label="<?php echo esc_attr($options['post_types'] === 'resource' ? 'Resources' : 'Audience content'); ?>">
+        <?php if ($options['visible']) : ?>
+        <form method="get" action="<?php echo esc_url($base_url . '#' . $id); ?>" class="mntec-resource-filters">
+            <h2 class="h5">Filter Resources</h2>
+            <?php $other = wp_unslash($_GET); unset($other[$key]); mntec_resources_hidden_inputs($other); ?>
+            <div class="mntec-resource-filter-groups">
+            <?php foreach (mntec_resource_taxonomies() as $taxonomy => $label) :
+                if (!in_array($taxonomy, $options['visible'], true)) { continue; }
+                $terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => true));
+                if (is_wp_error($terms) || !$terms) { continue; }
+                ?>
+                <details class="mntec-resource-filter" <?php echo !empty($selected[$taxonomy]) ? 'open' : ''; ?>>
+                    <summary><?php echo esc_html($label); ?><?php if (!empty($selected[$taxonomy])) { echo ' (' . count($selected[$taxonomy]) . ')'; } ?></summary>
+                    <fieldset><legend class="screen-reader-text"><?php echo esc_html($label); ?></legend>
+                    <?php foreach ($terms as $term) :
+                        $input_id = $id . '-' . $taxonomy . '-' . $term->term_id;
+                        $term_label = $term->name;
+                        foreach (get_ancestors($term->term_id, $taxonomy, 'taxonomy') as $parent_id) {
+                            $parent = get_term($parent_id, $taxonomy);
+                            if ($parent && !is_wp_error($parent)) { $term_label = $parent->name . ' / ' . $term_label; }
+                        }
+                        ?>
+                        <label for="<?php echo esc_attr($input_id); ?>"><input id="<?php echo esc_attr($input_id); ?>" type="checkbox" name="<?php echo esc_attr($key . '[' . $taxonomy . '][]'); ?>" value="<?php echo esc_attr($term->term_id); ?>" <?php checked(in_array((int) $term->term_id, $selected[$taxonomy], true)); ?>> <?php echo esc_html($term_label); ?></label>
+                    <?php endforeach; ?>
+                    </fieldset>
+                </details>
+            <?php endforeach; ?>
+            </div>
+            <div class="mntec-resource-filter-actions"><button type="submit" class="btn btn-dark">Apply filters</button> <a href="<?php echo esc_url($base_url . '#' . $id); ?>">Reset filters</a></div>
+        </form>
+        <?php endif; ?>
+        <p class="mntec-resource-count"><?php echo esc_html(sprintf(_n('%s result', '%s results', $query->found_posts, 'mntec-resources'), number_format_i18n($query->found_posts))); ?></p>
+        <?php if ($query->have_posts()) : ?>
+            <div class="mntec-resource-grid"><?php while ($query->have_posts()) { $query->the_post(); mntec_resource_card(get_the_ID(), $options['show_image']); } ?></div>
+        <?php else : ?><p>No results match these filters. Try changing your selections.</p><?php endif; ?>
+        <?php if ($query->max_num_pages > 1) : ?>
+            <nav class="mntec-resource-pagination" aria-label="Results pages">
+            <?php
+                $pagination_state = $selected;
+                $pagination_state['page'] = 999999999;
+                $pagination_url = add_query_arg($key, $pagination_state, $base_url);
+                echo wp_kses_post(paginate_links(array(
+                    'base' => str_replace('999999999', '%#%', $pagination_url), 'format' => '',
+                    'current' => $page, 'total' => $query->max_num_pages, 'add_args' => false,
+                    'add_fragment' => '#' . $id, 'prev_text' => 'Previous', 'next_text' => 'Next',
+                )));
+            ?>
+            </nav>
+        <?php endif; wp_reset_postdata(); ?>
+    </section>
+    <?php
+}
+
+function mntec_resources_related($post_id) {
+    $audiences = wp_list_pluck(mntec_resource_terms($post_id, 'audience'), 'term_id');
+    if (!$audiences) { return; }
+    $args = mntec_resources_query_args(array('audience' => $audiences), array(), 1, 4);
+    $args['post__not_in'] = array($post_id);
+    $args['no_found_rows'] = true;
+    $query = new WP_Query($args);
+    if ($query->have_posts()) {
+        echo '<section class="mntec-resource-related"><h2>Related Resources</h2><div class="mntec-resource-grid">';
+        while ($query->have_posts()) { $query->the_post(); mntec_resource_card(get_the_ID()); }
+        echo '</div></section>';
+    }
+    wp_reset_postdata();
+}

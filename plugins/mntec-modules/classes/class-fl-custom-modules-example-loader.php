@@ -43,6 +43,7 @@ class FL_Custom_Modules_Example_Loader {
 		require_once FL_MODULE_EXAMPLES_DIR . 'modules/journal/journal.php';
 		require_once FL_MODULE_EXAMPLES_DIR . 'modules/latest/latest.php';
 		require_once FL_MODULE_EXAMPLES_DIR . 'modules/internships-scholarships/internships-scholarships.php';
+		require_once FL_MODULE_EXAMPLES_DIR . 'modules/resources/resources.php';
 	}
 
 	/**

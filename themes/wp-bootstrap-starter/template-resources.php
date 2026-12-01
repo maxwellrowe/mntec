@@ -7,11 +7,7 @@ get_header(); ?>
 
 	<section id="primary" class="content-area col-sm-12 col-lg-12 <?php if(get_field('page_padding_margin')) { ?>px-4<?php } else { ?>p-0<?php } ?>">
 		<div id="main" class="site-main" role="main">
-			<div class="row">
-				<div class="col-sm-12 col-md-4">
-					<?php get_search_form(); ?>
-				</div>
-			</div>
+
 
 			<?php
 			while ( have_posts() ) : the_post();

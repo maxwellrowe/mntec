@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Check PHP syntax
-        run: git ls-files -z -- 'themes/**/*.php' 'plugins/mntec-modules/**/*.php' 'plugins/mntec-resources/**/*.php' | xargs -0 -r -n 1 php -l
+        run: git ls-files -z -- 'themes/*.php' 'plugins/mntec-modules/*.php' 'plugins/mntec-resources/*.php' | xargs -0 -r -n 1 php -l
 
       - name: Install SFTP client
         run: |

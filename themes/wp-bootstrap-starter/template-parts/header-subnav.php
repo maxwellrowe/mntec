@@ -1,17 +1,23 @@
 <?php 
 	// Get the TOP parent page ID
-	if ($post->post_parent)	{
+	if ($post instanceof WP_Post && $post->post_parent)	{
 		$ancestors=get_post_ancestors($post->ID);
 		$root=count($ancestors)-1;
 		$parent = $ancestors[$root];
 		$top_level_parent = false;
 	} else {
-		$parent = $post->ID;
+		$parent = $post instanceof WP_Post ? $post->ID : 0;
 		$top_level_parent = true;
 	}
 ?>
 
-<?php if(get_field('select_sub_navigation')) { ?>
+<?php if (is_tax(array('audience', 'resource_category', 'resource_type', 'grade_level', 'resource_access', 'resource_language'))) { ?>
+	<div id="subnav-bar" class="no-subnav-menu">
+		<nav class="navbar navbar-dark bg-dark px-4 py-4 py-lg-2" aria-label="Collection heading">
+			<h1 class="subnav-bar-title navbar-brand p-0 m-0"><?php single_term_title(); ?></h1>
+		</nav>
+	</div>
+<?php } elseif(get_field('select_sub_navigation')) { ?>
 
 	<div id="subnav-bar" class="collapse d-lg-block">
 		<nav class="navbar navbar-dark bg-dark navbar-expand-lg px-4" <?php if(get_field('custom_section_color', $parent)) { ?>style="background-color: <?php the_field('custom_section_color', $parent); ?> !important;"<?php } ?>>

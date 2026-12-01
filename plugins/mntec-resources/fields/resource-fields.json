@@ -1,0 +1,246 @@
+[
+  {
+    "key": "group_5ff7752b5b09a",
+    "title": "Audience Taxonomy Options",
+    "fields": [
+      {
+        "key": "field_5ff7753d76920",
+        "label": "Color",
+        "name": "color",
+        "aria-label": "",
+        "type": "color_picker",
+        "instructions": "",
+        "required": 0,
+        "conditional_logic": 0,
+        "wrapper": {
+          "width": "",
+          "class": "",
+          "id": ""
+        },
+        "default_value": "",
+        "enable_opacity": false,
+        "custom_palette_source": "",
+        "palette_colors": "",
+        "show_color_wheel": true,
+        "return_format": "string"
+      },
+      {
+        "key": "field_5ff7ae81e314e",
+        "label": "Audience Landing Page",
+        "name": "audience_landing_page",
+        "aria-label": "",
+        "type": "page_link",
+        "instructions": "",
+        "required": 0,
+        "conditional_logic": 0,
+        "wrapper": {
+          "width": "",
+          "class": "",
+          "id": ""
+        },
+        "post_type": "",
+        "taxonomy": "",
+        "allow_null": 0,
+        "allow_archives": 1,
+        "multiple": 0
+      },
+      {
+        "key": "field_60131f5c86ddc",
+        "label": "Resources Landing Page",
+        "name": "resources_landing_page",
+        "aria-label": "",
+        "type": "page_link",
+        "instructions": "",
+        "required": 0,
+        "conditional_logic": 0,
+        "wrapper": {
+          "width": "",
+          "class": "",
+          "id": ""
+        },
+        "post_type": "",
+        "taxonomy": "",
+        "allow_null": 0,
+        "allow_archives": 1,
+        "multiple": 0
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "taxonomy",
+          "operator": "==",
+          "value": "audience"
+        }
+      ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": false,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": ""
+  },
+  {
+    "key": "group_6011dea98daf8",
+    "title": "Resource Options",
+    "fields": [
+      {
+        "key": "field_6011e1cbb0dde",
+        "label": "Notes",
+        "name": "",
+        "aria-label": "",
+        "type": "message",
+        "instructions": "",
+        "required": 0,
+        "conditional_logic": 0,
+        "wrapper": {
+          "width": "",
+          "class": "",
+          "id": ""
+        },
+        "message": "Add a synopsis or summary below as well as any key files. You can add images to the summary as well. If you want to include a cover/feature image, upload it on the right under \"Featured Image.\" It will be cropped to 700px X 400px.",
+        "new_lines": "wpautop",
+        "esc_html": 0
+      },
+      {
+        "key": "field_6011dfa15e24d",
+        "label": "Resource Introduction and Summary",
+        "name": "resource_introduction_and_summary",
+        "aria-label": "",
+        "type": "wysiwyg",
+        "instructions": "",
+        "required": 0,
+        "conditional_logic": 0,
+        "wrapper": {
+          "width": "",
+          "class": "",
+          "id": ""
+        },
+        "default_value": "",
+        "tabs": "all",
+        "toolbar": "full",
+        "media_upload": 1,
+        "delay": 0
+      },
+      {
+        "key": "field_6011deb35e249",
+        "label": "Resource Files or Links",
+        "name": "resource_files",
+        "aria-label": "",
+        "type": "repeater",
+        "instructions": "If you want to link to an external file or link, do NOT upload a file, leave blank. Add a link instead.",
+        "required": 0,
+        "conditional_logic": 0,
+        "wrapper": {
+          "width": "",
+          "class": "",
+          "id": ""
+        },
+        "collapsed": "",
+        "min": 0,
+        "max": 0,
+        "layout": "table",
+        "button_label": "Add File or Link",
+        "sub_fields": [
+          {
+            "key": "field_6011dedb5e24a",
+            "label": "File Name",
+            "name": "file_name",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+              "width": "33",
+              "class": "",
+              "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": "",
+            "parent_repeater": "field_6011deb35e249"
+          },
+          {
+            "key": "field_6011deed5e24b",
+            "label": "File Upload",
+            "name": "file_upload",
+            "aria-label": "",
+            "type": "file",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+              "width": "33",
+              "class": "",
+              "id": ""
+            },
+            "return_format": "url",
+            "library": "all",
+            "min_size": "",
+            "max_size": "",
+            "mime_types": "",
+            "parent_repeater": "field_6011deb35e249"
+          },
+          {
+            "key": "field_6011df0e5e24c",
+            "label": "Link to External File",
+            "name": "link_to_external_file",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+              "width": "34",
+              "class": "",
+              "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": "",
+            "parent_repeater": "field_6011deb35e249"
+          }
+        ],
+        "rows_per_page": 20
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "post_type",
+          "operator": "==",
+          "value": "resource"
+        }
+      ]
+    ],
+    "menu_order": 0,
+    "position": "acf_after_title",
+    "style": "seamless",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [
+      "the_content",
+      "excerpt",
+      "format",
+      "page_attributes"
+    ],
+    "active": true,
+    "description": "",
+    "show_in_rest": false,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": ""
+  }
+]
