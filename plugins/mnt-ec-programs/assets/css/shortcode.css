@@ -375,7 +375,7 @@ i.fa.fa-graduation-cap.not-partner {
 	font-weight: 400;
 	min-height: 44px;
 	width: 100%;
-    max-width: 275px;
+    max-width: 200px;
 }
 .map-search-form .search-input i {
     color: #fff;
@@ -398,7 +398,7 @@ i.fa.fa-graduation-cap.not-partner {
 	font-weight: 400;
 	min-height: 44px;
 	width: 100%;
-    max-width: 275px;
+    max-width: 200px;
 }
 .map-search-form .search-input select option {
 	font-size: 14px;
@@ -503,10 +503,14 @@ li.listing-li a {
 .mnt-ec-listing-labels .additional-label { font-size:14px; overflow-wrap:anywhere; }
 .map-search-form form { flex-wrap:wrap; }
 .map-search-form form .search-item { flex-wrap:wrap; }
-.map-search-form .community-filter select { min-width:220px; }
+
 .map-search-form select:focus-visible { outline:2px solid #F7ED38; outline-offset:3px; }
 @media screen and (max-width:767px) {
     .mnt-ec-listing-labels { max-width:100%; justify-content:flex-start; }
     .map-search-form .community-filter { margin-left:100px; width:calc(100% - 100px); }
     .map-search-form .community-filter select { min-width:0; }
 }
+
+/* Keep both filter dropdowns and location search capped at every breakpoint. */
+.map-search-form .search-input select,
+.map-search-form .search-input input[type="text"] { max-width:200px; min-width:0; }

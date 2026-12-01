@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MNT EC Programs
  * Description: This is a simple WordPress plugin.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Ifox Solutions
  */
 
@@ -18,7 +18,7 @@ add_action('admin_enqueue_scripts', 'enqueue_admin_styles');
 
 /* Front-End Design css */
 function enqueue_plugin_scripts() {
-	wp_enqueue_style('shortcode-style', plugin_dir_url(__FILE__) . 'assets/css/shortcode.css', array(), '1.1.0');
+	wp_enqueue_style('shortcode-style', plugin_dir_url(__FILE__) . 'assets/css/shortcode.css', array(), '1.1.1');
 }
 add_action('wp_enqueue_scripts', 'enqueue_plugin_scripts');
 
@@ -556,10 +556,10 @@ function mnt_ec_programs_shortcode($atts) {
 			}
 
 			$output .= '<span class="mnt-ec-listing-labels">';
+			$output .= mnt_ec_community_labels($post_id);
 			if (!empty($content)) {
 				$output .= '<span class="additional-label">' . esc_html($content) . '</span>';
 			}
-			$output .= mnt_ec_community_labels($post_id);
 			$output .= '</span>';
 
 			$output .= '</a>';

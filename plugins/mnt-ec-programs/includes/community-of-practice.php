@@ -70,7 +70,7 @@ function mnt_ec_program_filter_value($key) {
 
 /** Shared by the map and list so their results cannot drift apart. */
 function mnt_ec_program_query_args() {
-    $args = array('post_type' => 'mnt-ec-programs', 'post_status' => 'publish', 'orderby' => 'date', 'order' => 'DESC', 'posts_per_page' => -1);
+    $args = array('post_type' => 'mnt-ec-programs', 'post_status' => 'publish', 'orderby' => array('title' => 'ASC', 'ID' => 'ASC'), 'posts_per_page' => -1);
     $tax_query = array('relation' => 'AND');
     foreach (array('search-program-type' => 'program-type', 'search-community-of-practice' => 'community-of-practice') as $key => $taxonomy) {
         $value = mnt_ec_program_filter_value($key);
