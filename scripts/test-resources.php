@@ -86,11 +86,11 @@ try {
     $_SERVER['REQUEST_URI'] = '/';
     $_GET = array('mr_first' => array('page' => 2));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed, 'visible' => array(), 'per_page' => 12));
-    resource_check(substr_count($html, '<article class="mntec-resource-card">') === 2, 'Second page contains remaining results');
+    resource_check(substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 2, 'Second page contains remaining results');
     resource_check(strpos($html, '<form') === false, 'Master filter switch hides form');
     $_GET = array('mr_first' => array('audience' => array($other), 'page' => 999999));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed, 'visible' => array(), 'per_page' => 12));
-    resource_check(strpos($html, 'QA Resource 15') === false && substr_count($html, '<article class="mntec-resource-card">') === 2, 'Hidden visitor filters ignored and stale page clamped without escaping scope');
+    resource_check(strpos($html, 'QA Resource 15') === false && substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 2, 'Hidden visitor filters ignored and stale page clamped without escaping scope');
     $_GET = array('mr_first' => array('audience' => array($other)));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed, 'visible' => array('audience')));
     resource_check(strpos($html, 'No results match') !== false, 'Empty results explained');
@@ -98,7 +98,7 @@ try {
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed));
     resource_check(strpos($html, '14 results') !== false, 'Malformed term selections safely ignored');
     ob_start(); mntec_resources_related($posts[0]); $html = ob_get_clean();
-    resource_check(substr_count($html, '<article class="mntec-resource-card">') === 4 && strpos($html, '>QA Resource 0</a>') === false && strpos($html, '>QA Resource 15</a>') === false, 'Related resources share audience, exclude current, and limit to four');
+    resource_check(substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 4 && strpos($html, '>QA Resource 0</h2>') === false && strpos($html, '>QA Resource 15</h2>') === false, 'Related resources share audience, exclude current, and limit to four');
     $unassigned = wp_insert_post(array('post_type' => 'resource', 'post_status' => 'publish', 'post_title' => 'QA Untagged'));
     $posts[] = $unassigned;
     ob_start(); mntec_resource_card($unassigned); mntec_resources_related($unassigned); $html = ob_get_clean();

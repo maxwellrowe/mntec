@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MNT-EC Resources
  * Description: Resource content, taxonomies, fields, and shared resource listings.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Text Domain: mntec-resources
  */
 defined('ABSPATH') || exit;
@@ -89,7 +89,7 @@ add_filter('acf/validate_value/key=field_mntec_resource_category_icon', function
 }, 10, 2);
 
 function mntec_resources_assets() {
-    wp_enqueue_style('mntec-resources', plugins_url('assets/resources.css', __FILE__), array(), '1.0.0');
+    wp_enqueue_style('mntec-resources', plugins_url('assets/resources.css', __FILE__), array(), '1.0.1');
 }
 add_action('wp_enqueue_scripts', 'mntec_resources_assets');
 require_once __DIR__ . '/includes/listings.php';

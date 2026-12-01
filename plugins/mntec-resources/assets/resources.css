@@ -1,17 +1,15 @@
 .mntec-resources,.mntec-resource-single,.mntec-resource-related{--resource-border:#ccc;--resource-ink:#071711;--resource-yellow:#f7ed38;color:var(--resource-ink)}
 .mntec-resource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.mntec-resource-card{border:1px solid var(--resource-border,#ccc);background:#fff;min-width:0;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.mntec-resource-card.card{color:#071711;text-decoration:none!important;background:#fff;min-width:0;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
 .mntec-resource-card:hover,.mntec-resource-card:focus-within{border-color:#071711;box-shadow:0 3px 10px #07171112}
 .mntec-resource-card-body{padding:1.25rem;display:flex;flex-direction:column;flex:1;gap:.85rem}
 .mntec-resource-card h2{font-weight:700;line-height:1.35;margin:0}
-.mntec-resource-card h2 a{color:inherit;text-decoration:none}
-.mntec-resource-card h2 a:hover{text-decoration:underline;text-decoration-color:#a79f00;text-underline-offset:4px}
 .mntec-resource-card p{font-size:.95rem;line-height:1.55;margin:0}
 .mntec-resource-card-footer{margin-top:auto;display:flex;flex-direction:column;gap:.6rem}
-.mntec-resource-card time,.mntec-resource-dates{font-size:.875rem;color:#595959}
+.mntec-resource-card time{font-size:.75rem;color:#727272}
+.mntec-resource-dates{font-size:.875rem;color:#595959}
 .mntec-resource-badges,.mntec-resource-audiences{display:flex;flex-wrap:wrap;gap:.35rem}
-.mntec-resource-badge{display:inline-block;border-radius:20px;padding:.2rem .65rem;background:#f1f2f3;color:#26332d;font-size:.875rem;line-height:1.5;text-decoration:none!important}
-a.mntec-resource-badge:hover{background:#f7ed38;color:#071711}
+.mntec-resource-card .badge,.mntec-resource-metadata .badge{border-radius:20px;white-space:normal;text-align:left}
 .mntec-resource-image img{width:100%;height:auto;aspect-ratio:7/4;object-fit:cover}
 .mntec-resource-filters{padding:1.25rem;background:#f6f6f6;border-top:3px solid #071711;margin-bottom:1.5rem}
 .mntec-resource-filters h2{font-weight:700;margin-bottom:1rem}

@@ -34,11 +34,15 @@ function mntec_resource_terms($post_id, $taxonomy) {
     return is_array($terms) ? $terms : array();
 }
 
-function mntec_resource_term_links($post_id, $taxonomy) {
+function mntec_resource_term_links($post_id, $taxonomy, $linked = true) {
     foreach (mntec_resource_terms($post_id, $taxonomy) as $term) {
+        if (!$linked) {
+            echo '<span class="badge badge-light">' . esc_html($term->name) . '</span> ';
+            continue;
+        }
         $url = get_term_link($term);
         if (!is_wp_error($url)) {
-            echo '<a class="mntec-resource-badge" href="' . esc_url($url) . '">' . esc_html($term->name) . '</a> ';
+            echo '<a class="badge badge-light" href="' . esc_url($url) . '">' . esc_html($term->name) . '</a> ';
         }
     }
 }
@@ -47,24 +51,24 @@ function mntec_resource_card($post_id, $show_image = false) {
     $is_resource = get_post_type($post_id) === 'resource';
     $summary = $is_resource && function_exists('get_field') ? get_field('resource_introduction_and_summary', $post_id) : get_the_excerpt($post_id);
     ?>
-    <article class="mntec-resource-card">
+    <a href="<?php echo esc_url(get_permalink($post_id)); ?>" class="card rounded-0 border-dark mntec-resource-card">
         <?php if ($show_image && has_post_thumbnail($post_id)) : ?>
-            <a class="mntec-resource-image" href="<?php echo esc_url(get_permalink($post_id)); ?>" tabindex="-1" aria-hidden="true"><?php echo get_the_post_thumbnail($post_id, 'resource_feat', array('alt' => '', 'loading' => 'lazy')); ?></a>
+            <div class="mntec-resource-image"><?php echo get_the_post_thumbnail($post_id, 'resource_feat', array('alt' => '', 'loading' => 'lazy')); ?></div>
         <?php endif; ?>
-        <div class="mntec-resource-card-body">
-            <h2 class="h5"><a href="<?php echo esc_url(get_permalink($post_id)); ?>"><?php echo esc_html(get_the_title($post_id)); ?></a></h2>
+        <div class="card-body position-relative mntec-resource-card-body">
+            <h2 class="h5 font-weight-bold"><?php echo esc_html(get_the_title($post_id)); ?></h2>
             <div class="mntec-resource-badges">
-                <?php if ($is_resource) { mntec_resource_term_links($post_id, 'resource_category'); mntec_resource_term_links($post_id, 'resource_type'); }
-                else { $type = get_post_type_object(get_post_type($post_id)); if ($type) { echo '<span class="mntec-resource-badge">' . esc_html($type->labels->singular_name) . '</span>'; } } ?>
+                <?php if ($is_resource) { mntec_resource_term_links($post_id, 'resource_category', false); mntec_resource_term_links($post_id, 'resource_type', false); }
+                else { $type = get_post_type_object(get_post_type($post_id)); if ($type) { echo '<span class="badge badge-light">' . esc_html($type->labels->singular_name) . '</span>'; } } ?>
             </div>
             <?php if ($summary) : ?><p><?php echo esc_html(wp_trim_words(wp_strip_all_tags(strip_shortcodes($summary)), 24)); ?></p><?php endif; ?>
             <div class="mntec-resource-card-footer">
-                <?php if ($is_resource) : ?><div class="mntec-resource-badges"><?php mntec_resource_term_links($post_id, 'resource_access'); mntec_resource_term_links($post_id, 'resource_language'); ?></div><?php endif; ?>
-                <div class="mntec-resource-audiences"><?php mntec_resource_term_links($post_id, 'audience'); ?></div>
+                <?php if ($is_resource) : ?><div class="mntec-resource-badges"><?php mntec_resource_term_links($post_id, 'resource_access', false); mntec_resource_term_links($post_id, 'resource_language', false); ?></div><?php endif; ?>
+                <div class="mntec-resource-audiences"><?php mntec_resource_term_links($post_id, 'audience', false); ?></div>
                 <time datetime="<?php echo esc_attr(get_post_modified_time('c', false, $post_id)); ?>">Updated <?php echo esc_html(get_the_modified_date(get_option('date_format'), $post_id)); ?></time>
             </div>
         </div>
-    </article>
+    </a>
     <?php
 }
 
