@@ -1,7 +1,7 @@
 .mntec-resources,.mntec-resource-single,.mntec-resource-related{--resource-border:#ccc;--resource-ink:#071711;--resource-yellow:#f7ed38;color:var(--resource-ink)}
 .mntec-resource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.mntec-resource-card.card{color:#071711;text-decoration:none!important;background:#fff;min-width:0;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
-.mntec-resource-card:hover,.mntec-resource-card:focus-within{border-color:#071711;box-shadow:0 3px 10px #07171112}
+.mntec-resource-card.card{color:#071711;text-decoration:none!important;background:#fff;min-width:0;display:flex;flex-direction:column;transition:background-color .25s ease,border-color .15s,box-shadow .15s}
+.mntec-resource-card:hover,.mntec-resource-card:focus-within{background-color:#F7ED38;border-color:#071711;box-shadow:0 3px 10px #07171112}
 .mntec-resource-card-body{padding:1.25rem;display:flex;flex-direction:column;flex:1;gap:.85rem}
 .mntec-resource-card h2{font-weight:700;line-height:1.35;margin:0}
 .mntec-resource-card p{font-size:.95rem;line-height:1.55;margin:0}
@@ -48,7 +48,7 @@
 .mntec-resource-spinner{width:1.4rem;height:1.4rem;border:2px solid #bbb;border-top-color:#071711;border-radius:50%;animation:mntec-resource-spin .7s linear infinite}
 .mntec-resource-filter-actions .mntec-resource-reset{font-size:.8rem;text-decoration:underline}
 @keyframes mntec-resource-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.mntec-resource-results-content{transition:none}.mntec-resource-spinner{animation:none}}
+@media(prefers-reduced-motion:reduce){.mntec-resource-card.card,.mntec-resource-results-content{transition:none}.mntec-resource-spinner{animation:none}}
 .mntec-resource-details{background:rgb(244,244,244)}
 .mntec-resource-downloads .list-group-item{color:var(--resource-ink);border-color:#ccc;overflow-wrap:anywhere;text-decoration:none}
 .mntec-resource-downloads .list-group-item:hover,.mntec-resource-downloads .list-group-item:focus{background:#f4f4f4}
