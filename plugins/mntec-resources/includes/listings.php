@@ -36,13 +36,28 @@ function mntec_resource_terms($post_id, $taxonomy) {
 
 function mntec_resource_term_links($post_id, $taxonomy, $linked = true) {
     foreach (mntec_resource_terms($post_id, $taxonomy) as $term) {
-        if (!$linked) {
-            echo '<span class="badge badge-light">' . esc_html($term->name) . '</span> ';
-            continue;
+        $style = '';
+        $url = $linked ? get_term_link($term) : '';
+        if ($taxonomy === 'audience' && function_exists('get_field')) {
+            $color = get_field('color', 'term_' . $term->term_id);
+            $color = is_string($color) ? sanitize_hex_color($color) : '';
+            if ($color) {
+                $hex = ltrim($color, '#');
+                if (strlen($hex) === 3) { $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2]; }
+                $channels = array_map(function ($channel) {
+                    $value = hexdec($channel) / 255;
+                    return $value <= 0.04045 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4);
+                }, str_split($hex, 2));
+                $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+                $style = ' style="background-color:' . esc_attr($color) . ';color:' . ($luminance > 0.179 ? '#000' : '#fff') . ';"';
+            }
+            $landing = get_field('resources_landing_page', 'term_' . $term->term_id);
+            if ($linked && is_string($landing) && esc_url($landing)) { $url = $landing; }
         }
-        $url = get_term_link($term);
-        if (!is_wp_error($url)) {
-            echo '<a class="badge badge-light" href="' . esc_url($url) . '">' . esc_html($term->name) . '</a> ';
+        if ($linked && !is_wp_error($url) && $url) {
+            echo '<a class="badge badge-light" href="' . esc_url($url) . '"' . $style . '>' . esc_html($term->name) . '</a> ';
+        } else {
+            echo '<span class="badge badge-light"' . $style . '>' . esc_html($term->name) . '</span> ';
         }
     }
 }
@@ -51,24 +66,24 @@ function mntec_resource_card($post_id, $show_image = false) {
     $is_resource = get_post_type($post_id) === 'resource';
     $summary = $is_resource && function_exists('get_field') ? get_field('resource_introduction_and_summary', $post_id) : get_the_excerpt($post_id);
     ?>
-    <a href="<?php echo esc_url(get_permalink($post_id)); ?>" class="card rounded-0 border-dark mntec-resource-card">
+    <article class="card rounded-0 border-dark mntec-resource-card">
         <?php if ($show_image && has_post_thumbnail($post_id)) : ?>
             <div class="mntec-resource-image"><?php echo get_the_post_thumbnail($post_id, 'resource_feat', array('alt' => '', 'loading' => 'lazy')); ?></div>
         <?php endif; ?>
-        <div class="card-body position-relative mntec-resource-card-body">
-            <h2 class="h5 font-weight-bold"><?php echo esc_html(get_the_title($post_id)); ?></h2>
+        <div class="card-body mntec-resource-card-body">
+            <h2 class="h5 font-weight-bold"><a class="mntec-resource-card-link" href="<?php echo esc_url(get_permalink($post_id)); ?>"><?php echo esc_html(get_the_title($post_id)); ?></a></h2>
             <div class="mntec-resource-badges">
                 <?php if ($is_resource) { mntec_resource_term_links($post_id, 'resource_category', false); mntec_resource_term_links($post_id, 'resource_type', false); }
                 else { $type = get_post_type_object(get_post_type($post_id)); if ($type) { echo '<span class="badge badge-light">' . esc_html($type->labels->singular_name) . '</span>'; } } ?>
             </div>
             <?php if ($summary) : ?><p><?php echo esc_html(wp_trim_words(wp_strip_all_tags(strip_shortcodes($summary)), 24)); ?></p><?php endif; ?>
             <div class="mntec-resource-card-footer">
-                <?php if ($is_resource) : ?><div class="mntec-resource-badges"><?php mntec_resource_term_links($post_id, 'resource_access', false); mntec_resource_term_links($post_id, 'resource_language', false); ?></div><?php endif; ?>
-                <div class="mntec-resource-audiences"><?php mntec_resource_term_links($post_id, 'audience', false); ?></div>
+                <?php if ($is_resource) : ?><div class="mntec-resource-badges"><?php mntec_resource_term_links($post_id, 'resource_access', false); mntec_resource_term_links($post_id, 'resource_language', false); mntec_resource_term_links($post_id, 'resource_source', false); ?></div><?php endif; ?>
+                <div class="mntec-resource-audiences"><?php mntec_resource_term_links($post_id, 'audience'); ?></div>
                 <time datetime="<?php echo esc_attr(get_post_modified_time('c', false, $post_id)); ?>">Updated <?php echo esc_html(get_the_modified_date(get_option('date_format'), $post_id)); ?></time>
             </div>
         </div>
-    </a>
+    </article>
     <?php
 }
 

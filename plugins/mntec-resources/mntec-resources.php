@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MNT-EC Resources
  * Description: Resource content, taxonomies, fields, and shared resource listings.
- * Version: 1.0.1
+ * Version: 1.1.0
  * Text Domain: mntec-resources
  */
 defined('ABSPATH') || exit;
@@ -12,6 +12,7 @@ function mntec_resource_taxonomies() {
         'audience' => 'Audience', 'resource_type' => 'Resource Type',
         'grade_level' => 'Grade Level', 'resource_category' => 'Category',
         'resource_access' => 'Access', 'resource_language' => 'Language',
+        'resource_source' => 'Source',
     );
 }
 
@@ -26,7 +27,7 @@ function mntec_resources_register() {
         'can_export' => true, 'rewrite' => array('slug' => 'resource', 'with_front' => true),
         'query_var' => true, 'supports' => array('title', 'thumbnail'), 'show_in_graphql' => false,
     ));
-    $plural = array('audience' => 'Audiences', 'resource_type' => 'Resource Types', 'grade_level' => 'Grade Levels', 'resource_category' => 'Categories', 'resource_access' => 'Access', 'resource_language' => 'Languages');
+    $plural = array('audience' => 'Audiences', 'resource_type' => 'Resource Types', 'grade_level' => 'Grade Levels', 'resource_category' => 'Categories', 'resource_access' => 'Access', 'resource_language' => 'Languages', 'resource_source' => 'Sources');
     foreach (mntec_resource_taxonomies() as $taxonomy => $label) {
         $types = $taxonomy === 'audience'
             ? array('post', 'resource', 'scholarship', 'grant', 'research-opportunity', 'tribe_events')
@@ -49,6 +50,15 @@ function mntec_resources_register() {
 }
 // Own these registrations even during the short CPT UI migration overlap.
 add_action('init', 'mntec_resources_register', 20);
+
+/** Refresh source archive routes once on existing installations as well as activation. */
+function mntec_resources_update_rewrites() {
+    if (get_option('mntec_resources_rewrite_version') !== '1.1.0') {
+        flush_rewrite_rules(false);
+        update_option('mntec_resources_rewrite_version', '1.1.0');
+    }
+}
+add_action('init', 'mntec_resources_update_rewrites', 99);
 
 function mntec_resources_activate() {
     mntec_resources_register();
@@ -89,7 +99,7 @@ add_filter('acf/validate_value/key=field_mntec_resource_category_icon', function
 }, 10, 2);
 
 function mntec_resources_assets() {
-    wp_enqueue_style('mntec-resources', plugins_url('assets/resources.css', __FILE__), array(), '1.0.3');
+    wp_enqueue_style('mntec-resources', plugins_url('assets/resources.css', __FILE__), array(), '1.0.4');
     wp_enqueue_script('mntec-resources', plugins_url('assets/resources.js', __FILE__), array(), '1.0.2', true);
 }
 add_action('wp_enqueue_scripts', 'mntec_resources_assets');

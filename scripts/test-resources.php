@@ -46,6 +46,8 @@ try {
     $spanish = resource_test_term('QA Spanish', 'resource_language');
     $free = resource_test_term('QA Free', 'resource_access');
     $paid = resource_test_term('QA Paid', 'resource_access');
+    $source = resource_test_term('QA Source', 'resource_source');
+    $source_child = resource_test_term('QA Source Child', 'resource_source', $source);
     global $wpdb;
     for ($i = 0; $i < 16; $i++) {
         $id = wp_insert_post(array('post_type' => 'resource', 'post_status' => 'publish', 'post_title' => 'QA Resource ' . $i));
@@ -53,6 +55,7 @@ try {
         wp_set_object_terms($id, array($i < 14 ? $child : $other), 'audience');
         wp_set_object_terms($id, array($i % 2 ? $english : $spanish), 'resource_language');
         wp_set_object_terms($id, array($i % 3 ? $free : $paid), 'resource_access');
+        if ($i < 4) { wp_set_object_terms($id, array($source_child), 'resource_source'); }
         $wpdb->update($wpdb->posts, array('post_modified' => sprintf('2026-01-%02d 12:00:00', $i + 1), 'post_modified_gmt' => sprintf('2026-01-%02d 12:00:00', $i + 1)), array('ID' => $id));
         clean_post_cache($id);
     }
@@ -66,6 +69,15 @@ try {
     resource_check((int) $query->found_posts === 2, 'AND across taxonomy groups');
     $query = new WP_Query(mntec_resources_query_args($fixed, array('audience' => array($other)), 1, 48));
     resource_check((int) $query->found_posts === 0, 'Visitor audience cannot escape permanent audience scope');
+    $query = new WP_Query(mntec_resources_query_args($fixed, array('resource_source' => array($source)), 1, 48));
+    resource_check((int) $query->found_posts === 4, 'Source filter includes child sources');
+    $query = new WP_Query(mntec_resources_query_args(array('resource_source' => array($source)), array('resource_language' => array($english)), 1, 48));
+    resource_check((int) $query->found_posts === 2, 'Permanent source scope combines with visitor language filter');
+    $_GET = array('mr_source_test' => array('resource_source' => array($source)));
+    $html = resource_render(array('id' => 'source_test', 'fixed' => $fixed));
+    resource_check(strpos($html, '4 results') !== false && strpos($html, 'mr_source_test[resource_source][]') !== false, 'Source appears in default filters and filters results');
+    ob_start(); mntec_resource_card($posts[0]); $html = ob_get_clean();
+    resource_check(strpos($html, esc_html(get_term($source_child, 'resource_source')->name)) !== false, 'Resource cards display source');
     $_SERVER['HTTP_HOST'] = '127.0.0.1:8097'; $_SERVER['REQUEST_URI'] = '/?mr_first%5Bpage%5D=1';
     $_GET = array('mr_first' => array('page' => 1), 'mr_second' => array('page' => 3));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed, 'visible' => array('resource_language'), 'per_page' => 12));
@@ -98,7 +110,17 @@ try {
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed));
     resource_check(strpos($html, '14 results') !== false, 'Malformed term selections safely ignored');
     ob_start(); mntec_resources_related($posts[0]); $html = ob_get_clean();
-    resource_check(substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 4 && strpos($html, '>QA Resource 0</h2>') === false && strpos($html, '>QA Resource 15</h2>') === false, 'Related resources share audience, exclude current, and limit to four');
+    resource_check(substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 4 && strpos($html, '>QA Resource 0</a></h2>') === false && strpos($html, '>QA Resource 15</a></h2>') === false, 'Related resources share audience, exclude current, and limit to four');
+    update_field('field_5ff7753d76920', '#123456', 'term_' . $child);
+    update_field('field_60131f5c86ddc', $posts[0], 'term_' . $child);
+    ob_start(); mntec_resource_term_links($posts[0], 'audience'); $html = ob_get_clean();
+    resource_check(strpos($html, 'background-color:#123456;color:#fff;') !== false, 'Audience badges use ACF color and contrasting text');
+    resource_check(strpos($html, 'href="' . esc_url(get_permalink($posts[0])) . '"') !== false, 'Audience badges link to the ACF resources landing page');
+    delete_field('field_60131f5c86ddc', 'term_' . $child);
+    ob_start(); mntec_resource_term_links($posts[0], 'audience'); $html = ob_get_clean();
+    resource_check(strpos($html, 'href="' . esc_url(get_term_link($child, 'audience')) . '"') !== false, 'Audience badges fall back to the term archive without a landing page');
+    ob_start(); mntec_resource_card($posts[0]); $html = ob_get_clean();
+    resource_check(strpos($html, '<article class="card') !== false && strpos($html, 'mntec-resource-card-link') !== false, 'Cards provide separate resource and audience links');
     $unassigned = wp_insert_post(array('post_type' => 'resource', 'post_status' => 'publish', 'post_title' => 'QA Untagged'));
     $posts[] = $unassigned;
     ob_start(); mntec_resource_card($unassigned); mntec_resources_related($unassigned); $html = ob_get_clean();

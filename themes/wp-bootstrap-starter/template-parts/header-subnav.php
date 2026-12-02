@@ -11,7 +11,7 @@
 	}
 ?>
 
-<?php if (is_tax(array('audience', 'resource_category', 'resource_type', 'grade_level', 'resource_access', 'resource_language'))) { ?>
+<?php if (is_tax(array('audience', 'resource_category', 'resource_type', 'grade_level', 'resource_access', 'resource_language', 'resource_source'))) { ?>
 	<div id="subnav-bar" class="no-subnav-menu">
 		<nav class="navbar navbar-dark bg-dark px-4 py-4 py-lg-2" aria-label="Collection heading">
 			<h1 class="subnav-bar-title navbar-brand p-0 m-0"><?php single_term_title(); ?></h1>
