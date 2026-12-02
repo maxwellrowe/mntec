@@ -111,7 +111,7 @@ function mntec_resources_listing($options = array()) {
         <?php if ($options['visible']) : ?>
         <form method="get" action="<?php echo esc_url($base_url . '#' . $id); ?>" class="mntec-resource-filters">
             <div class="mntec-section-title mntec-section-title-font-size-small text-left mb-2">
-                <h2><span class="p-0">Filter Internships &amp; Scholarships</span></h2>
+                <h2><span class="p-0">Filter</span></h2>
             </div>
             <?php $other = wp_unslash($_GET); unset($other[$key]); mntec_resources_hidden_inputs($other); ?>
             <div class="mntec-resource-filter-groups">
