@@ -28,22 +28,18 @@
 .mntec-resource-pagination .current{background:#071711;color:#fff}
 .mntec-resources a:focus-visible,.mntec-resources button:focus-visible,.mntec-resources summary:focus-visible,.mntec-resource-single a:focus-visible{outline:3px solid #006998;outline-offset:3px}
 .mntec-resource-single h1{font-weight:700;margin-bottom:1.25rem}
-.mntec-resource-single-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,3fr);gap:2rem}
 .mntec-resource-single-image{width:100%;height:auto;margin-bottom:1.5rem}
-.mntec-resource-metadata{border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:1.25rem 0;margin:0 0 1.5rem}
+.mntec-resource-metadata{border-top:1px solid #ccc;padding-top:1.25rem;margin:0}
 .mntec-resource-metadata dt{font-weight:700;margin-top:.8rem;font-size:.95rem}
 .mntec-resource-metadata dt:first-child{margin-top:0}
 .mntec-resource-metadata dd{margin:.4rem 0 0;display:flex;gap:.35rem;flex-wrap:wrap}
-.mntec-resource-files{list-style:none;padding:0;margin:0 0 1.5rem}
-.mntec-resource-files li{padding:.75rem 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
-.mntec-resource-files small{display:block;color:#595959}
 .mntec-resource-summary{font-size:1.1rem;line-height:1.7;overflow-wrap:anywhere}
 .mntec-resource-summary img{max-width:100%;height:auto}
 .mntec-resource-related{border-top:1px solid #ccc;padding-top:2rem;margin-top:3rem}
 .mntec-resource-related>h2{margin-bottom:1.25rem}
 .mntec-resource-archive{padding:1.5rem 0 3rem}
 @media(max-width:991px){.mntec-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mntec-resource-filter-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:575px){.mntec-resource-grid,.mntec-resource-filter-groups,.mntec-resource-single-layout{grid-template-columns:minmax(0,1fr)}.mntec-resource-single-layout{gap:1.25rem}}
+@media(max-width:575px){.mntec-resource-grid,.mntec-resource-filter-groups{grid-template-columns:minmax(0,1fr)}}
 .mntec-resource-results{position:relative;background:rgb(244,244,244);padding:1.25rem;min-height:8rem}
 .mntec-resource-results-content{transition:opacity .2s ease}
 .mntec-resource-results[aria-busy="true"] .mntec-resource-results-content{opacity:.35;pointer-events:none}
@@ -53,9 +49,7 @@
 .mntec-resource-filter-actions .mntec-resource-reset{font-size:.8rem;text-decoration:underline}
 @keyframes mntec-resource-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.mntec-resource-results-content{transition:none}.mntec-resource-spinner{animation:none}}
-
-.mntec-resource-card.card{position:relative}
-.mntec-resource-card-link{color:inherit;text-decoration:none!important}
-.mntec-resource-card-link::after{content:"";position:absolute;inset:0}
-.mntec-resource-audiences a{position:relative;z-index:1}
-.mntec-resource-audiences a:hover{text-decoration:underline}
+.mntec-resource-details{background:rgb(244,244,244)}
+.mntec-resource-downloads .list-group-item{color:var(--resource-ink);border-color:#ccc;overflow-wrap:anywhere;text-decoration:none}
+.mntec-resource-downloads .list-group-item:hover,.mntec-resource-downloads .list-group-item:focus{background:#f4f4f4}
+.mntec-resource-link-arrow{font-size:1.5rem;flex-shrink:0}

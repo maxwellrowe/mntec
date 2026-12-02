@@ -110,7 +110,7 @@ try {
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed));
     resource_check(strpos($html, '14 results') !== false, 'Malformed term selections safely ignored');
     ob_start(); mntec_resources_related($posts[0]); $html = ob_get_clean();
-    resource_check(substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 4 && strpos($html, '>QA Resource 0</a></h2>') === false && strpos($html, '>QA Resource 15</a></h2>') === false, 'Related resources share audience, exclude current, and limit to four');
+    resource_check(substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 4 && strpos($html, '>QA Resource 0</h2>') === false && strpos($html, '>QA Resource 15</h2>') === false, 'Related resources share audience, exclude current, and limit to four');
     update_field('field_5ff7753d76920', '#123456', 'term_' . $child);
     update_field('field_60131f5c86ddc', $posts[0], 'term_' . $child);
     ob_start(); mntec_resource_term_links($posts[0], 'audience'); $html = ob_get_clean();
@@ -120,7 +120,7 @@ try {
     ob_start(); mntec_resource_term_links($posts[0], 'audience'); $html = ob_get_clean();
     resource_check(strpos($html, 'href="' . esc_url(get_term_link($child, 'audience')) . '"') !== false, 'Audience badges fall back to the term archive without a landing page');
     ob_start(); mntec_resource_card($posts[0]); $html = ob_get_clean();
-    resource_check(strpos($html, '<article class="card') !== false && strpos($html, 'mntec-resource-card-link') !== false, 'Cards provide separate resource and audience links');
+    resource_check(substr_count($html, '<a ') === 1 && strpos($html, 'background-color:#123456') !== false, 'Cards are single links with colored, unlinked audience badges');
     $unassigned = wp_insert_post(array('post_type' => 'resource', 'post_status' => 'publish', 'post_title' => 'QA Untagged'));
     $posts[] = $unassigned;
     ob_start(); mntec_resource_card($unassigned); mntec_resources_related($unassigned); $html = ob_get_clean();
