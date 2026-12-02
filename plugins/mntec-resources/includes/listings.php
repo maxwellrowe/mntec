@@ -49,7 +49,7 @@ function mntec_resource_term_links($post_id, $taxonomy, $linked = true) {
                     return $value <= 0.04045 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4);
                 }, str_split($hex, 2));
                 $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
-                $style = ' style="background-color:' . esc_attr($color) . ';color:' . ($luminance > 0.179 ? '#000' : '#fff') . ';"';
+                $style = ' style="background-color:' . esc_attr($color) . ';color:' . ($luminance > 0.179 ? '#000' : '#fff') . ';--resource-audience-color:' . esc_attr($color) . ';"';
             }
             $landing = get_field('resources_landing_page', 'term_' . $term->term_id);
             if ($linked && is_string($landing) && esc_url($landing)) { $url = $landing; }

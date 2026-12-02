@@ -18,7 +18,7 @@ get_header(); ?>
         ?>
         <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
             <div class="row">
-                <div class="col-lg-8 mb-4 mb-lg-0">
+                <div class="col-12 mb-4">
                     <?php if ($links) : ?>
                     <section class="mntec-resource-downloads mb-4" aria-labelledby="resource-links-title">
                         <h2 id="resource-links-title" class="h4 font-weight-bold mb-3">Resource Files &amp; Links</h2>
@@ -42,17 +42,19 @@ get_header(); ?>
                     </section>
                     <?php endif; ?>
                 </div>
-                <aside class="col-lg-4" aria-labelledby="resource-details-title">
+                <aside class="col-12" aria-labelledby="resource-details-title">
                     <div class="mntec-resource-details p-3 p-md-4">
                         <?php if (has_post_thumbnail()) { the_post_thumbnail('resource_feat', array('class' => 'mntec-resource-single-image img-fluid')); } ?>
                         <h2 id="resource-details-title" class="h5 font-weight-bold mb-3">Resource details</h2>
                         <p class="mntec-resource-dates mb-3">Updated <time datetime="<?php echo esc_attr(get_the_modified_date('c')); ?>"><?php echo esc_html(get_the_modified_date(get_option('date_format'))); ?></time></p>
                         <?php if (function_exists('mntec_resource_taxonomies')) : ?>
-                        <dl class="mntec-resource-metadata mb-0">
+                        <dl class="mntec-resource-metadata row mb-0">
                             <?php foreach (mntec_resource_taxonomies() as $taxonomy => $label) :
                                 if (!mntec_resource_terms(get_the_ID(), $taxonomy)) { continue; } ?>
-                                <dt><?php echo esc_html($label); ?></dt>
-                                <dd><?php mntec_resource_term_links(get_the_ID(), $taxonomy); ?></dd>
+                                <div class="col-12 col-sm-6 col-lg-3 mb-3">
+                                    <dt><?php echo esc_html($label); ?></dt>
+                                    <dd><?php mntec_resource_term_links(get_the_ID(), $taxonomy); ?></dd>
+                                </div>
                             <?php endforeach; ?>
                         </dl>
                         <?php endif; ?>
