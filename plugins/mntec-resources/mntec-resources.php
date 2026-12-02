@@ -89,7 +89,8 @@ add_filter('acf/validate_value/key=field_mntec_resource_category_icon', function
 }, 10, 2);
 
 function mntec_resources_assets() {
-    wp_enqueue_style('mntec-resources', plugins_url('assets/resources.css', __FILE__), array(), '1.0.1');
+    wp_enqueue_style('mntec-resources', plugins_url('assets/resources.css', __FILE__), array(), '1.0.2');
+    wp_enqueue_script('mntec-resources', plugins_url('assets/resources.js', __FILE__), array(), '1.0.2', true);
 }
 add_action('wp_enqueue_scripts', 'mntec_resources_assets');
 require_once __DIR__ . '/includes/listings.php';

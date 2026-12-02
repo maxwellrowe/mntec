@@ -107,7 +107,7 @@ function mntec_resources_listing($options = array()) {
     }
     $base_url = remove_query_arg($key);
     ?>
-    <section class="mntec-resources" id="<?php echo esc_attr($id); ?>" aria-label="<?php echo esc_attr($options['post_types'] === 'resource' ? 'Resources' : 'Audience content'); ?>">
+    <section class="mntec-resources" id="<?php echo esc_attr($id); ?>" data-filter-key="<?php echo esc_attr($key); ?>" aria-label="<?php echo esc_attr($options['post_types'] === 'resource' ? 'Resources' : 'Audience content'); ?>">
         <?php if ($options['visible']) : ?>
         <form method="get" action="<?php echo esc_url($base_url . '#' . $id); ?>" class="mntec-resource-filters">
             <h2 class="h5">Filter Resources</h2>
@@ -135,10 +135,13 @@ function mntec_resources_listing($options = array()) {
                 </details>
             <?php endforeach; ?>
             </div>
-            <div class="mntec-resource-filter-actions"><button type="submit" class="btn btn-dark">Apply filters</button> <a href="<?php echo esc_url($base_url . '#' . $id); ?>">Reset filters</a></div>
+            <div class="mntec-resource-filter-actions"><noscript><button type="submit" class="btn btn-dark">Update results</button></noscript><a class="mntec-resource-reset" href="<?php echo esc_url($base_url . '#' . $id); ?>">Reset filters</a></div>
         </form>
         <?php endif; ?>
-        <p class="mntec-resource-count"><?php echo esc_html(sprintf(_n('%s result', '%s results', $query->found_posts, 'mntec-resources'), number_format_i18n($query->found_posts))); ?></p>
+        <div class="mntec-resource-results" aria-busy="false">
+        <div class="mntec-resource-loading" role="status" hidden><span class="mntec-resource-spinner" aria-hidden="true"></span><span>Updating resources…</span></div>
+        <div class="mntec-resource-results-content">
+        <p class="mntec-resource-count" role="status"><?php echo esc_html(sprintf(_n('%s result', '%s results', $query->found_posts, 'mntec-resources'), number_format_i18n($query->found_posts))); ?></p>
         <?php if ($query->have_posts()) : ?>
             <div class="mntec-resource-grid"><?php while ($query->have_posts()) { $query->the_post(); mntec_resource_card(get_the_ID(), $options['show_image']); } ?></div>
         <?php else : ?><p>No results match these filters. Try changing your selections.</p><?php endif; ?>
@@ -156,6 +159,8 @@ function mntec_resources_listing($options = array()) {
             ?>
             </nav>
         <?php endif; wp_reset_postdata(); ?>
+        </div>
+        </div>
     </section>
     <?php
 }
