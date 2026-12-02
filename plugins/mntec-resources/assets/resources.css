@@ -12,7 +12,7 @@
 .mntec-resource-card .badge,.mntec-resource-metadata .badge{border-radius:20px;white-space:normal;text-align:left}
 .mntec-resource-image img{width:100%;height:auto;aspect-ratio:7/4;object-fit:cover}
 .mntec-resource-filters{padding:1.25rem;background:#f6f6f6;border-top:0;margin-bottom:0}
-.mntec-resource-filter-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;align-items:start}
+.mntec-resource-filter-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;align-items:start}
 .mntec-resource-filter{background:#fff;border:1px solid #ccc;padding:.75rem}
 .mntec-resource-filter summary{cursor:pointer;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:.75rem;list-style:none}
 .mntec-resource-filter summary::-webkit-details-marker{display:none}
