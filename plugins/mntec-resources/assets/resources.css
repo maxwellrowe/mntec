@@ -11,11 +11,13 @@
 .mntec-resource-badges,.mntec-resource-audiences{display:flex;flex-wrap:wrap;gap:.35rem}
 .mntec-resource-card .badge,.mntec-resource-metadata .badge{border-radius:20px;white-space:normal;text-align:left}
 .mntec-resource-image img{width:100%;height:auto;aspect-ratio:7/4;object-fit:cover}
-.mntec-resource-filters{padding:1.25rem;background:#f6f6f6;border-top:3px solid #071711;margin-bottom:1.5rem}
-.mntec-resource-filters h2{font-weight:700;margin-bottom:1rem}
+.mntec-resource-filters{padding:1.25rem;background:#f6f6f6;border-top:0;margin-bottom:0}
 .mntec-resource-filter-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;align-items:start}
 .mntec-resource-filter{background:#fff;border:1px solid #ccc;padding:.75rem}
-.mntec-resource-filter summary{cursor:pointer;font-weight:600}
+.mntec-resource-filter summary{cursor:pointer;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:.75rem;list-style:none}
+.mntec-resource-filter summary::-webkit-details-marker{display:none}
+.mntec-resource-filter summary::after{content:"";width:.5rem;height:.5rem;flex-shrink:0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-.25rem}
+.mntec-resource-filter[open] summary::after{transform:rotate(225deg);margin-top:.25rem}
 .mntec-resource-filter fieldset{border:0;margin:.75rem 0 0;padding:0;max-height:240px;overflow:auto}
 .mntec-resource-filter label{display:flex;gap:.5rem;align-items:baseline;margin:.4rem 0;font-size:.95rem}
 .mntec-resource-filter input{flex-shrink:0;accent-color:#071711}
