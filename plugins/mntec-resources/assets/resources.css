@@ -44,7 +44,7 @@
 .mntec-resource-results{position:relative;padding:1.25rem;min-height:8rem}
 .mntec-resource-results-content{transition:opacity .2s ease}
 .mntec-resource-results[aria-busy="true"] .mntec-resource-results-content{opacity:.35;pointer-events:none}
-.mntec-resource-loading{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:.65rem;background:rgba(244,244,244,.3);font-size:.9rem}
+.mntec-resource-loading{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-start;justify-content:center;padding-top:1.25rem;gap:.65rem;background:rgba(244,244,244,.3);font-size:.9rem}
 .mntec-resource-loading[hidden]{display:none}
 .mntec-resource-loading-icon{width:40px;height:42px;flex-shrink:0}
 .mntec-resource-filter-actions .mntec-resource-reset{font-size:.8rem;text-decoration:underline}

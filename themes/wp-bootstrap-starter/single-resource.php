@@ -19,6 +19,9 @@ get_header(); ?>
         <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
             <div class="row">
                 <div class="col-12 mb-4">
+                    <?php if ($summary) : ?>
+                    <div class="mntec-resource-summary mb-4"><?php echo wp_kses_post($summary); ?></div>
+                    <?php endif; ?>
                     <?php if ($links) : ?>
                     <section class="mntec-resource-downloads mb-4" aria-labelledby="resource-links-title">
                         <h2 id="resource-links-title" class="h4 font-weight-bold mb-3">Resource Files &amp; Links</h2>
@@ -27,18 +30,11 @@ get_header(); ?>
                             <a href="<?php echo esc_url($link['url']); ?>" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between p-3 p-md-4">
                                 <span class="mr-3">
                                     <span class="d-block font-weight-bold"><?php echo esc_html($link['label']); ?></span>
-                                    <small class="d-block text-muted mt-1"><?php echo esc_html($link['type'] === 'File' ? 'Open file' : 'Visit resource'); ?></small>
                                 </span>
-                                <span class="mntec-resource-link-arrow" aria-hidden="true">&rarr;</span>
+                                <span class="fas <?php echo $link['type'] === 'File' ? 'fa-download' : 'fa-link'; ?> ml-3 flex-shrink-0" aria-hidden="true"></span>
                             </a>
                             <?php endforeach; ?>
                         </div>
-                    </section>
-                    <?php endif; ?>
-                    <?php if ($summary) : ?>
-                    <section aria-labelledby="resource-about-title">
-                        <h2 id="resource-about-title" class="h4 font-weight-bold mb-3">About this resource</h2>
-                        <div class="mntec-resource-summary"><?php echo wp_kses_post($summary); ?></div>
                     </section>
                     <?php endif; ?>
                 </div>
