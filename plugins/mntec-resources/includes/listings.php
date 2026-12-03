@@ -104,6 +104,37 @@ function mntec_resources_hidden_inputs($values, $prefix = '', $depth = 0) {
     }
 }
 
+/** Preload the published, editor-scoped collection, independent of visitor filters. */
+function mntec_resources_client_items($options) {
+    $args = mntec_resources_query_args($options['fixed'], array(), 1, 12, 'resource');
+    $args['posts_per_page'] = -1;
+    $args['no_found_rows'] = true;
+    $collection = new WP_Query($args);
+    $items = array();
+    foreach ($collection->posts as $resource) {
+        $terms = array();
+        foreach (mntec_resource_taxonomies() as $taxonomy => $label) {
+            $ids = array();
+            foreach (mntec_resource_terms($resource->ID, $taxonomy) as $term) {
+                $ids[] = (int) $term->term_id;
+                // Match WP's include_children behavior when a parent is selected.
+                $ids = array_merge($ids, array_map('intval', get_ancestors($term->term_id, $taxonomy, 'taxonomy')));
+            }
+            $terms[$taxonomy] = array_values(array_unique($ids));
+        }
+        ob_start();
+        mntec_resource_card($resource->ID, $options['show_image']);
+        $html = ob_get_clean();
+        $items[] = array(
+            'id' => (int) $resource->ID,
+            'title' => html_entity_decode(wp_strip_all_tags(get_the_title($resource->ID)), ENT_QUOTES, 'UTF-8'),
+            'modified' => get_post_modified_time('U', true, $resource->ID),
+            'terms' => $terms, 'html' => $html,
+        );
+    }
+    return $items;
+}
+
 function mntec_resources_listing($options = array()) {
     $options = wp_parse_args($options, array('id' => 'resources', 'fixed' => array(), 'visible' => array_keys(mntec_resource_taxonomies()), 'per_page' => 12, 'show_image' => false, 'post_types' => 'resource', 'sort' => 'title'));
     $id = 'mntec-resources-' . sanitize_key($options['id']);
@@ -149,7 +180,7 @@ function mntec_resources_listing($options = array()) {
                 $terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => true));
                 if (is_wp_error($terms) || !$terms) { continue; }
                 ?>
-                <details class="mntec-resource-filter" <?php echo !empty($selected[$taxonomy]) ? 'open' : ''; ?>>
+                <details class="mntec-resource-filter" data-taxonomy="<?php echo esc_attr($taxonomy); ?>" data-label="<?php echo esc_attr($label); ?>" <?php echo !empty($selected[$taxonomy]) ? 'open' : ''; ?>>
                     <summary><?php echo esc_html($label); ?><?php if (!empty($selected[$taxonomy])) { echo ' (' . count($selected[$taxonomy]) . ')'; } ?></summary>
                     <fieldset><legend class="screen-reader-text"><?php echo esc_html($label); ?></legend>
                     <?php foreach ($terms as $term) :
@@ -195,7 +226,7 @@ function mntec_resources_listing($options = array()) {
         </div>
         <?php if ($query->have_posts()) : ?>
             <div class="mntec-resource-grid<?php echo $view === 'list' ? ' mntec-resource-list' : ''; ?>"><?php while ($query->have_posts()) { $query->the_post(); mntec_resource_card(get_the_ID(), $options['show_image']); } ?></div>
-        <?php else : ?><p>No results match these filters. Try changing your selections.</p><?php endif; ?>
+        <?php else : ?><p class="mntec-resource-empty">No results match these filters. Try changing your selections.</p><?php endif; ?>
         <?php if ($query->max_num_pages > 1) : ?>
             <nav class="mntec-resource-pagination" aria-label="Results pages">
             <?php
@@ -214,6 +245,16 @@ function mntec_resources_listing($options = array()) {
         <?php endif; wp_reset_postdata(); ?>
         </div>
         </div>
+        <?php if ($options['post_types'] === 'resource') : ?>
+        <script type="application/json" class="mntec-resource-client-data"><?php
+            echo wp_json_encode(array(
+                'items' => mntec_resources_client_items($options),
+                'perPage' => $args['posts_per_page'],
+                'visible' => array_keys($selected),
+                'selected' => $selected, 'sort' => $sort, 'view' => $view, 'page' => $page,
+            ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        ?></script>
+        <?php endif; ?>
     </section>
     <?php
 }

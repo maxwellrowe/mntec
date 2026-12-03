@@ -76,6 +76,13 @@ try {
     $_GET = array('mr_source_test' => array('resource_source' => array($source)));
     $html = resource_render(array('id' => 'source_test', 'fixed' => $fixed));
     resource_check(strpos($html, '4 results') !== false && strpos($html, 'mr_source_test[resource_source][]') !== false, 'Source appears in default filters and filters results');
+    preg_match('/<script type="application\/json" class="mntec-resource-client-data">(.*?)<\/script>/s', $html, $client_match);
+    $client_data = json_decode($client_match[1], true);
+    resource_check(count($client_data['items']) === 14, 'Browser dataset contains the whole fixed scope despite active visitor filters');
+    resource_check(!in_array($posts[15], array_column($client_data['items'], 'id'), true), 'Browser dataset cannot escape the permanent audience scope');
+    $client_item = array_values(array_filter($client_data['items'], function ($item) use ($posts) { return $item['id'] === $posts[0]; }))[0];
+    resource_check(in_array($audience, $client_item['terms']['audience'], true) && in_array($source, $client_item['terms']['resource_source'], true), 'Browser dataset includes ancestor IDs for hierarchical filtering');
+
     ob_start(); mntec_resource_card($posts[0]); $html = ob_get_clean();
     resource_check(strpos($html, esc_html(get_term($source_child, 'resource_source')->name)) !== false, 'Resource cards display source');
     $_SERVER['HTTP_HOST'] = '127.0.0.1:8097'; $_SERVER['REQUEST_URI'] = '/?mr_first%5Bpage%5D=1';

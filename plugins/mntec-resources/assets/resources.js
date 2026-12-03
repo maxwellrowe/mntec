@@ -27,6 +27,7 @@
     });
 
     document.querySelectorAll('.mntec-resources').forEach((listing) => {
+        if (window.MntecResourcesClient.init(listing)) return;
         const form = listing.querySelector('.mntec-resource-filters');
         const key = listing.dataset.filterKey;
         const results = listing.querySelector('.mntec-resource-results');
