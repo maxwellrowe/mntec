@@ -44,3 +44,7 @@ test('WP indexed arrays work and hidden filters or malformed values are ignored'
     const url = new URL('https://example.test/?mr_x[audience][0]=10&mr_x[audience][1]=20&mr_x[audience][]=bad&mr_x[audience][]=-1&mr_x[hidden][]=99&mr_x[sort]=bad&mr_x[view]=bad&mr_x[page]=-2');
     assert.deepEqual(stateFromUrl(url, 'mr_x', ['audience']), state({ selected: { audience: [10, 20] } }));
 });
+test('URL restoration ignores terms hidden by scope or permanent restrictions', () => {
+    const url = new URL('https://example.test/?mr_x[audience][]=10&mr_x[audience][]=20&mr_x[audience][]=30');
+    assert.deepEqual(stateFromUrl(url, 'mr_x', ['audience'], { audience: [20] }).selected, { audience: [20] });
+});

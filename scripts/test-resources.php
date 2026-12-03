@@ -82,6 +82,9 @@ try {
     resource_check(!in_array($posts[15], array_column($client_data['items'], 'id'), true), 'Browser dataset cannot escape the permanent audience scope');
     $client_item = array_values(array_filter($client_data['items'], function ($item) use ($posts) { return $item['id'] === $posts[0]; }))[0];
     resource_check(in_array($audience, $client_item['terms']['audience'], true) && in_array($source, $client_item['terms']['resource_source'], true), 'Browser dataset includes ancestor IDs for hierarchical filtering');
+    resource_check(!in_array($audience, $client_data['allowed']['audience'], true) && !in_array($other, $client_data['allowed']['audience'], true), 'Filter options exclude permanent restrictions and terms outside the listing');
+    resource_check(in_array($child, $client_data['allowed']['audience'], true), 'Used child terms remain available inside a parent-scoped listing');
+
 
     ob_start(); mntec_resource_card($posts[0]); $html = ob_get_clean();
     resource_check(strpos($html, esc_html(get_term($source_child, 'resource_source')->name)) !== false, 'Resource cards display source');
@@ -112,7 +115,7 @@ try {
     resource_check(strpos($html, 'QA Resource 15') === false && substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 2, 'Hidden visitor filters ignored and stale page clamped without escaping scope');
     $_GET = array('mr_first' => array('audience' => array($other)));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed, 'visible' => array('audience')));
-    resource_check(strpos($html, 'No results match') !== false, 'Empty results explained');
+    resource_check(strpos($html, '14 results') !== false, 'Unavailable visitor terms are ignored instead of creating an invisible active filter');
     $_GET = array('mr_first' => array('resource_language' => array(array('bad'), '-1', 'oops')));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed));
     resource_check(strpos($html, '14 results') !== false, 'Malformed term selections safely ignored');

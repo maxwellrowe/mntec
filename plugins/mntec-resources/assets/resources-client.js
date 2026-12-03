@@ -20,13 +20,13 @@
         return { total: matches.length, pages, page, items: matches.slice((page - 1) * perPage, page * perPage) };
     }
 
-    function stateFromUrl(url, key, visible) {
+    function stateFromUrl(url, key, visible, allowed = null) {
         const selected = {};
         visible.forEach((taxonomy) => {
             const prefix = `${key}[${taxonomy}]`;
             selected[taxonomy] = [...new Set([...url.searchParams.entries()]
                 .filter(([name, value]) => (name === `${prefix}[]` || new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\[\\d+\\]$`).test(name)) && /^\d+$/.test(value) && Number(value) > 0)
-                .map(([, value]) => Number(value)))].slice(0, 100);
+                .map(([, value]) => Number(value)))].filter((id) => !allowed || (allowed[taxonomy] || []).includes(id)).slice(0, 100);
         });
         const sort = url.searchParams.get(`${key}[sort]`);
         return { selected, sort: sorts.includes(sort) ? sort : 'title', view: url.searchParams.get(`${key}[view]`) === 'list' ? 'list' : 'grid', page: positivePage(url.searchParams.get(`${key}[page]`)) };
@@ -147,7 +147,7 @@
             } else { state.page = Number(link.dataset.page); render(true, true); }
         });
         window.addEventListener('popstate', () => {
-            Object.assign(state, stateFromUrl(new URL(window.location.href), key, data.visible));
+            Object.assign(state, stateFromUrl(new URL(window.location.href), key, data.visible, data.allowed));
             render(false);
         });
         render(false);

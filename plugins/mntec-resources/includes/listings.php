@@ -140,9 +140,30 @@ function mntec_resources_listing($options = array()) {
     $id = 'mntec-resources-' . sanitize_key($options['id']);
     $key = 'mr_' . sanitize_key($options['id']);
     $request = isset($_GET[$key]) && is_array($_GET[$key]) ? wp_unslash($_GET[$key]) : array();
+    $client_items = $options['post_types'] === 'resource' ? mntec_resources_client_items($options) : null;
+    $filter_terms = array();
+    $allowed = array();
     $selected = array();
     foreach (array_intersect($options['visible'], array_keys(mntec_resource_taxonomies())) as $taxonomy) {
-        $selected[$taxonomy] = mntec_resource_ids(isset($request[$taxonomy]) ? $request[$taxonomy] : array());
+        $term_args = array('taxonomy' => $taxonomy, 'hide_empty' => true, 'orderby' => 'name', 'order' => 'ASC');
+        if ($client_items !== null) {
+            $used = array();
+            foreach ($client_items as $item) { $used = array_merge($used, $item['terms'][$taxonomy]); }
+            $fixed_ids = mntec_resource_ids(isset($options['fixed'][$taxonomy]) ? $options['fixed'][$taxonomy] : array());
+            $used = array_values(array_diff(array_unique($used), $fixed_ids));
+            // An empty include list means "all terms" in WP, so skip the query instead.
+            $term_args['include'] = $used;
+            $term_args['hide_empty'] = false;
+            $terms = $used ? get_terms($term_args) : array();
+        } else {
+            $terms = get_terms($term_args);
+        }
+        if (is_wp_error($terms)) { $terms = array(); }
+        $allowed[$taxonomy] = array_map('intval', wp_list_pluck($terms, 'term_id'));
+        $selected[$taxonomy] = array_values(array_intersect(
+            mntec_resource_ids(isset($request[$taxonomy]) ? $request[$taxonomy] : array()), $allowed[$taxonomy]
+        ));
+        if ($terms) { $filter_terms[$taxonomy] = $terms; }
     }
     $page = isset($request['page']) && is_scalar($request['page']) ? max(1, absint($request['page'])) : 1;
     $args = mntec_resources_query_args($options['fixed'], $selected, $page, $options['per_page'], $options['post_types']);
@@ -166,7 +187,7 @@ function mntec_resources_listing($options = array()) {
     $base_url = remove_query_arg($key);
     ?>
     <section class="mntec-resources" id="<?php echo esc_attr($id); ?>" data-filter-key="<?php echo esc_attr($key); ?>" aria-label="<?php echo esc_attr($options['post_types'] === 'resource' ? 'Resources' : 'Audience content'); ?>">
-        <?php if ($options['visible']) : ?>
+        <?php if ($filter_terms) : ?>
         <form method="get" action="<?php echo esc_url($base_url . '#' . $id); ?>" class="mntec-resource-filters">
             <div class="mntec-section-title mntec-section-title-font-size-small text-left mb-2">
                 <h2><span class="p-0">Filter</span></h2>
@@ -176,9 +197,8 @@ function mntec_resources_listing($options = array()) {
             <input type="hidden" name="<?php echo esc_attr($key . '[view]'); ?>" value="<?php echo esc_attr($view); ?>">
             <div class="mntec-resource-filter-groups">
             <?php foreach (mntec_resource_taxonomies() as $taxonomy => $label) :
-                if (!in_array($taxonomy, $options['visible'], true)) { continue; }
-                $terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => true));
-                if (is_wp_error($terms) || !$terms) { continue; }
+                if (empty($filter_terms[$taxonomy])) { continue; }
+                $terms = $filter_terms[$taxonomy];
                 ?>
                 <details class="mntec-resource-filter" data-taxonomy="<?php echo esc_attr($taxonomy); ?>" data-label="<?php echo esc_attr($label); ?>" <?php echo !empty($selected[$taxonomy]) ? 'open' : ''; ?>>
                     <summary><?php echo esc_html($label); ?><?php if (!empty($selected[$taxonomy])) { echo ' (' . count($selected[$taxonomy]) . ')'; } ?></summary>
@@ -186,7 +206,7 @@ function mntec_resources_listing($options = array()) {
                     <?php foreach ($terms as $term) :
                         $input_id = $id . '-' . $taxonomy . '-' . $term->term_id;
                         $term_label = $term->name;
-                        foreach (get_ancestors($term->term_id, $taxonomy, 'taxonomy') as $parent_id) {
+                        foreach ($taxonomy === 'resource_type' ? array() : get_ancestors($term->term_id, $taxonomy, 'taxonomy') as $parent_id) {
                             $parent = get_term($parent_id, $taxonomy);
                             if ($parent && !is_wp_error($parent)) { $term_label = $parent->name . ' / ' . $term_label; }
                         }
@@ -248,7 +268,8 @@ function mntec_resources_listing($options = array()) {
         <?php if ($options['post_types'] === 'resource') : ?>
         <script type="application/json" class="mntec-resource-client-data"><?php
             echo wp_json_encode(array(
-                'items' => mntec_resources_client_items($options),
+                'items' => $client_items,
+                'allowed' => $allowed,
                 'perPage' => $args['posts_per_page'],
                 'visible' => array_keys($selected),
                 'selected' => $selected, 'sort' => $sort, 'view' => $view, 'page' => $page,
