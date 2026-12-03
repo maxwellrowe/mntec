@@ -15,7 +15,7 @@ class FLMntecResources extends FLBuilderModule {
 $resource_labels = array('audience' => 'Audience', 'resource_type' => 'Resource Type', 'grade_level' => 'Grade Level', 'resource_category' => 'Category', 'resource_access' => 'Access', 'resource_language' => 'Language', 'resource_source' => 'Source');
 $resource_fields = array(
     'show_filters' => array('type' => 'select', 'label' => 'Show visitor filters', 'default' => 'yes', 'options' => array('yes' => 'Yes', 'no' => 'No')),
-    'per_page' => array('type' => 'unit', 'label' => 'Resources per page', 'default' => '12', 'description' => '1–48. Sorted by last modified, newest first.'),
+    'per_page' => array('type' => 'unit', 'label' => 'Resources per page', 'default' => '12', 'description' => '1–48. Sorted alphabetically by title, A–Z.'),
     'show_image' => array('type' => 'select', 'label' => 'Show featured images', 'default' => 'no', 'options' => array('yes' => 'Yes', 'no' => 'No')),
 );
 $scope_fields = array();

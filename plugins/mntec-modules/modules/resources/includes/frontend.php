@@ -17,6 +17,7 @@ foreach (mntec_resource_taxonomies() as $taxonomy => $label) {
 }
 mntec_resources_listing(array(
     'id' => 'module-' . $module->node,
+    'sort' => 'title',
     'fixed' => $fixed, 'visible' => $visible,
     'per_page' => isset($settings->per_page) ? $settings->per_page : 12,
     'show_image' => isset($settings->show_image) && $settings->show_image === 'yes',

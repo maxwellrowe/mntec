@@ -4,7 +4,7 @@
 .mntec-resource-card:hover,.mntec-resource-card:focus-within{background-color:#F7ED38;border-color:#071711;box-shadow:0 3px 10px #07171112}
 .mntec-resource-card-body{padding:1.25rem;display:flex;flex-direction:column;flex:1;gap:.85rem}
 .mntec-resource-card h2{font-weight:700;line-height:1.35;margin:0}
-.mntec-resource-card p{font-size:.95rem;line-height:1.55;margin:0}
+.mntec-resource-card p{font-size:.85rem;line-height:1.55;margin:0}
 .mntec-resource-card-footer{margin-top:auto;display:flex;flex-direction:column;gap:.6rem}
 .mntec-resource-card time{font-size:.75rem;color:#727272}
 .mntec-resource-dates{font-size:.875rem;color:#595959}
@@ -13,12 +13,13 @@
 .mntec-resource-image img{width:100%;height:auto;aspect-ratio:7/4;object-fit:cover}
 .mntec-resource-filters{padding:1.25rem;background:#f6f6f6;border-top:0;border-radius:4px;margin-bottom:0}
 .mntec-resource-filter-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;align-items:start}
-.mntec-resource-filter{background:#fff;border:1px solid #ccc;padding:.75rem}
+.mntec-resource-filter{position:relative;min-width:0;background:#fff;border:1px solid #ccc;padding:.75rem}
+.mntec-resource-filter[open]{z-index:10}
 .mntec-resource-filter summary{cursor:pointer;font-size:.85rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:.75rem;list-style:none}
 .mntec-resource-filter summary::-webkit-details-marker{display:none}
 .mntec-resource-filter summary::after{content:"";width:.5rem;height:.5rem;flex-shrink:0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-.25rem}
 .mntec-resource-filter[open] summary::after{transform:rotate(225deg);margin-top:.25rem}
-.mntec-resource-filter fieldset{border:0;margin:.75rem 0 0;padding:0;max-height:240px;overflow:auto}
+.mntec-resource-filter fieldset{position:absolute;top:calc(100% + 5px);left:-1px;right:-1px;min-width:0;border:1px solid #ccc;border-radius:4px;background:#fff;box-shadow:0 6px 18px #07171126;margin:0;padding:.75rem;max-height:min(280px,50vh);overflow:auto;overscroll-behavior:contain}
 .mntec-resource-filter label{display:flex;gap:.5rem;align-items:baseline;margin:.4rem 0;font-size:.85rem}
 .mntec-resource-filter input{flex-shrink:0;accent-color:#071711}
 .mntec-resource-filter-actions{display:flex;gap:1rem;align-items:center;margin-top:1rem}

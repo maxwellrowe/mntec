@@ -1,6 +1,31 @@
 (() => {
     'use strict';
 
+    const dropdowns = [...document.querySelectorAll('.mntec-resource-filter')];
+    dropdowns.forEach((dropdown) => {
+        dropdown.open = false;
+        dropdown.querySelector('summary').addEventListener('click', () => {
+            dropdowns.forEach((other) => {
+                if (other !== dropdown) other.open = false;
+            });
+        });
+        dropdown.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && dropdown.open) {
+                event.preventDefault();
+                dropdown.open = false;
+                dropdown.querySelector('summary').focus();
+            }
+        });
+        dropdown.addEventListener('focusout', (event) => {
+            if (event.relatedTarget && !dropdown.contains(event.relatedTarget)) dropdown.open = false;
+        });
+    });
+    document.addEventListener('click', (event) => {
+        dropdowns.forEach((dropdown) => {
+            if (!dropdown.contains(event.target)) dropdown.open = false;
+        });
+    });
+
     document.querySelectorAll('.mntec-resources').forEach((listing) => {
         const form = listing.querySelector('.mntec-resource-filters');
         if (!form) return;

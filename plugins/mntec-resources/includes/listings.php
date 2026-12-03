@@ -35,6 +35,13 @@ function mntec_resource_terms($post_id, $taxonomy) {
 }
 
 function mntec_resource_term_links($post_id, $taxonomy, $linked = true) {
+    $icons = array(
+        'resource_category' => 'fa-hashtag', 'resource_type' => 'fa-tag',
+        'grade_level' => 'fa-school', 'resource_source' => 'fa-file',
+    );
+    $icon = isset($icons[$taxonomy])
+        ? '<span class="fas ' . esc_attr($icons[$taxonomy]) . ' mr-1" aria-hidden="true"></span>'
+        : '';
     foreach (mntec_resource_terms($post_id, $taxonomy) as $term) {
         $style = '';
         $url = $linked ? get_term_link($term) : '';
@@ -55,9 +62,9 @@ function mntec_resource_term_links($post_id, $taxonomy, $linked = true) {
             if ($linked && is_string($landing) && esc_url($landing)) { $url = $landing; }
         }
         if ($linked && !is_wp_error($url) && $url) {
-            echo '<a class="badge badge-light" href="' . esc_url($url) . '"' . $style . '>' . esc_html($term->name) . '</a> ';
+            echo '<a class="badge badge-light" href="' . esc_url($url) . '"' . $style . '>' . $icon . esc_html($term->name) . '</a> ';
         } else {
-            echo '<span class="badge badge-light"' . $style . '>' . esc_html($term->name) . '</span> ';
+            echo '<span class="badge badge-light"' . $style . '>' . $icon . esc_html($term->name) . '</span> ';
         }
     }
 }
@@ -73,7 +80,7 @@ function mntec_resource_card($post_id, $show_image = false) {
         <div class="card-body mntec-resource-card-body">
             <h2 class="h5 font-weight-bold"><?php echo esc_html(get_the_title($post_id)); ?></h2>
             <div class="mntec-resource-badges">
-                <?php if ($is_resource) { mntec_resource_term_links($post_id, 'resource_category', false); mntec_resource_term_links($post_id, 'resource_type', false); }
+                <?php if ($is_resource) { mntec_resource_term_links($post_id, 'resource_category', false); mntec_resource_term_links($post_id, 'resource_type', false); mntec_resource_term_links($post_id, 'grade_level', false); }
                 else { $type = get_post_type_object(get_post_type($post_id)); if ($type) { echo '<span class="badge badge-light">' . esc_html($type->labels->singular_name) . '</span>'; } } ?>
             </div>
             <?php if ($summary) : ?><p><?php echo esc_html(wp_trim_words(wp_strip_all_tags(strip_shortcodes($summary)), 24)); ?></p><?php endif; ?>
@@ -98,7 +105,7 @@ function mntec_resources_hidden_inputs($values, $prefix = '', $depth = 0) {
 }
 
 function mntec_resources_listing($options = array()) {
-    $options = wp_parse_args($options, array('id' => 'resources', 'fixed' => array(), 'visible' => array_keys(mntec_resource_taxonomies()), 'per_page' => 12, 'show_image' => false, 'post_types' => 'resource'));
+    $options = wp_parse_args($options, array('id' => 'resources', 'fixed' => array(), 'visible' => array_keys(mntec_resource_taxonomies()), 'per_page' => 12, 'show_image' => false, 'post_types' => 'resource', 'sort' => 'modified'));
     $id = 'mntec-resources-' . sanitize_key($options['id']);
     $key = 'mr_' . sanitize_key($options['id']);
     $request = isset($_GET[$key]) && is_array($_GET[$key]) ? wp_unslash($_GET[$key]) : array();
@@ -108,6 +115,9 @@ function mntec_resources_listing($options = array()) {
     }
     $page = isset($request['page']) && is_scalar($request['page']) ? max(1, absint($request['page'])) : 1;
     $args = mntec_resources_query_args($options['fixed'], $selected, $page, $options['per_page'], $options['post_types']);
+    if ($options['sort'] === 'title') {
+        $args['orderby'] = array('title' => 'ASC', 'ID' => 'ASC');
+    }
     $query = new WP_Query($args);
     // Clamp stale bookmarks after content removal, without dropping their filters.
     // WP_Query does not populate found_posts for an empty page, so count from page one.
