@@ -28,7 +28,6 @@
 
     document.querySelectorAll('.mntec-resources').forEach((listing) => {
         const form = listing.querySelector('.mntec-resource-filters');
-        if (!form) return;
         const key = listing.dataset.filterKey;
         const results = listing.querySelector('.mntec-resource-results');
         let controller;
@@ -39,14 +38,16 @@
             [...url.searchParams.keys()].forEach((name) => {
                 if (name === key || name.startsWith(`${key}[`)) url.searchParams.delete(name);
             });
-            new FormData(form).forEach((value, name) => {
+            if (form) new FormData(form).forEach((value, name) => {
                 if (name.startsWith(`${key}[`)) url.searchParams.append(name, value);
             });
+            url.searchParams.set(`${key}[sort]`, listing.querySelector('.mntec-resource-sort').value);
+            url.searchParams.set(`${key}[view]`, listing.querySelector('.mntec-resource-view[aria-pressed="true"]').value);
             url.hash = listing.id;
             return url;
         };
 
-        const update = async (url, focusResults = false) => {
+        const update = async (url, focusResults = false, focusControl = null) => {
             if (controller) controller.abort();
             const request = new AbortController();
             controller = request;
@@ -61,11 +62,12 @@
                 if (!content) throw new Error('Missing resource results');
                 if (request.signal.aborted) return;
                 results.querySelector('.mntec-resource-results-content').replaceWith(content);
-                form.querySelectorAll('summary').forEach((summary, index) => {
+                if (form) form.querySelectorAll('summary').forEach((summary, index) => {
                     const nextSummary = next.querySelectorAll('summary')[index];
                     if (nextSummary) summary.textContent = nextSummary.textContent;
                 });
                 window.history.replaceState(null, '', url);
+                if (focusControl) listing.querySelector(focusControl)?.focus({ preventScroll: true });
                 if (focusResults) {
                     const count = results.querySelector('.mntec-resource-count');
                     count.tabIndex = -1;
@@ -81,14 +83,27 @@
             }
         };
 
-        form.addEventListener('change', (event) => {
+        listing.addEventListener('change', (event) => {
+            if (event.target.matches('.mntec-resource-sort')) update(filterUrl(), false, '.mntec-resource-sort');
             if (event.target.matches('input[type="checkbox"]')) update(filterUrl());
         });
-        form.addEventListener('submit', (event) => {
+        listing.addEventListener('submit', (event) => {
             event.preventDefault();
             update(filterUrl());
         });
         listing.addEventListener('click', (event) => {
+            const viewButton = event.target.closest('.mntec-resource-view');
+            if (viewButton) {
+                event.preventDefault();
+                listing.querySelectorAll('.mntec-resource-view').forEach((button) => {
+                    button.setAttribute('aria-pressed', String(button === viewButton));
+                });
+                const url = filterUrl();
+                const currentPage = new URL(window.location.href).searchParams.get(`${key}[page]`);
+                if (currentPage) url.searchParams.set(`${key}[page]`, currentPage);
+                update(url, false, `.mntec-resource-view[value="${viewButton.value}"]`);
+                return;
+            }
             const link = event.target.closest('.mntec-resource-reset, .mntec-resource-pagination a');
             if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();

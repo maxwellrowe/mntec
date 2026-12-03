@@ -6,9 +6,9 @@
         <?php
         the_content();
         if (function_exists('mntec_resources_listing')) {
-            mntec_resources_listing(array('id' => 'page-' . get_the_ID()));
+            mntec_resources_listing(array('id' => 'page-' . get_the_ID(), 'sort' => 'title'));
         } else {
-            $resources = new WP_Query(array('post_type' => 'resource', 'posts_per_page' => 12, 'orderby' => 'modified', 'order' => 'DESC', 'paged' => max(1, get_query_var('paged'))));
+            $resources = new WP_Query(array('post_type' => 'resource', 'posts_per_page' => 12, 'orderby' => array('title' => 'ASC', 'ID' => 'ASC'), 'paged' => max(1, get_query_var('paged'))));
             echo '<div class="row">';
             while ($resources->have_posts()) { $resources->the_post(); get_template_part('template-parts/resource', 'card'); }
             echo '</div>';

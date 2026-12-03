@@ -105,7 +105,7 @@ function mntec_resources_hidden_inputs($values, $prefix = '', $depth = 0) {
 }
 
 function mntec_resources_listing($options = array()) {
-    $options = wp_parse_args($options, array('id' => 'resources', 'fixed' => array(), 'visible' => array_keys(mntec_resource_taxonomies()), 'per_page' => 12, 'show_image' => false, 'post_types' => 'resource', 'sort' => 'modified'));
+    $options = wp_parse_args($options, array('id' => 'resources', 'fixed' => array(), 'visible' => array_keys(mntec_resource_taxonomies()), 'per_page' => 12, 'show_image' => false, 'post_types' => 'resource', 'sort' => 'title'));
     $id = 'mntec-resources-' . sanitize_key($options['id']);
     $key = 'mr_' . sanitize_key($options['id']);
     $request = isset($_GET[$key]) && is_array($_GET[$key]) ? wp_unslash($_GET[$key]) : array();
@@ -115,9 +115,11 @@ function mntec_resources_listing($options = array()) {
     }
     $page = isset($request['page']) && is_scalar($request['page']) ? max(1, absint($request['page'])) : 1;
     $args = mntec_resources_query_args($options['fixed'], $selected, $page, $options['per_page'], $options['post_types']);
-    if ($options['sort'] === 'title') {
-        $args['orderby'] = array('title' => 'ASC', 'ID' => 'ASC');
-    }
+    $sorts = array('title' => 'Title: A–Z', 'title_desc' => 'Title: Z–A', 'modified' => 'Recently updated');
+    $sort = isset($request['sort']) && is_string($request['sort']) && isset($sorts[$request['sort']]) ? $request['sort'] : 'title';
+    $view = isset($request['view']) && $request['view'] === 'list' ? 'list' : 'grid';
+    $orders = array('title' => array('title' => 'ASC', 'ID' => 'ASC'), 'title_desc' => array('title' => 'DESC', 'ID' => 'DESC'), 'modified' => array('modified' => 'DESC', 'ID' => 'DESC'));
+    $args['orderby'] = $orders[$sort];
     $query = new WP_Query($args);
     // Clamp stale bookmarks after content removal, without dropping their filters.
     // WP_Query does not populate found_posts for an empty page, so count from page one.
@@ -139,6 +141,8 @@ function mntec_resources_listing($options = array()) {
                 <h2><span class="p-0">Filter</span></h2>
             </div>
             <?php $other = wp_unslash($_GET); unset($other[$key]); mntec_resources_hidden_inputs($other); ?>
+            <input type="hidden" name="<?php echo esc_attr($key . '[sort]'); ?>" value="<?php echo esc_attr($sort); ?>">
+            <input type="hidden" name="<?php echo esc_attr($key . '[view]'); ?>" value="<?php echo esc_attr($view); ?>">
             <div class="mntec-resource-filter-groups">
             <?php foreach (mntec_resource_taxonomies() as $taxonomy => $label) :
                 if (!in_array($taxonomy, $options['visible'], true)) { continue; }
@@ -166,16 +170,38 @@ function mntec_resources_listing($options = array()) {
         </form>
         <?php endif; ?>
         <div class="mntec-resource-results" aria-busy="false">
-        <div class="mntec-resource-loading" role="status" hidden><span class="mntec-resource-spinner" aria-hidden="true"></span><span>Updating resources…</span></div>
+        <div class="mntec-resource-loading" role="status" hidden><img class="mntec-resource-loading-icon" src="<?php echo esc_url(plugins_url('assets/resources-loading.svg', dirname(__DIR__) . '/mntec-resources.php')); ?>" width="40" height="42" alt="" aria-hidden="true"><span>Updating resources…</span></div>
         <div class="mntec-resource-results-content">
+        <div class="mntec-resource-toolbar">
         <p class="mntec-resource-count" role="status"><?php echo esc_html(sprintf(_n('%s result', '%s results', $query->found_posts, 'mntec-resources'), number_format_i18n($query->found_posts))); ?></p>
+        <form method="get" action="<?php echo esc_url($base_url . '#' . $id); ?>" class="mntec-resource-controls">
+            <?php
+            $control_state = wp_unslash($_GET); unset($control_state[$key]);
+            $control_state[$key] = $selected;
+            mntec_resources_hidden_inputs($control_state);
+            ?>
+            <label class="mb-0" for="<?php echo esc_attr($id . '-sort'); ?>">Sort</label>
+            <select id="<?php echo esc_attr($id . '-sort'); ?>" name="<?php echo esc_attr($key . '[sort]'); ?>" class="custom-select custom-select-sm mntec-resource-sort">
+                <?php foreach ($sorts as $value => $label) : ?>
+                <option value="<?php echo esc_attr($value); ?>" <?php selected($sort, $value); ?>><?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <div class="btn-group" role="group" aria-label="Results view">
+                <?php foreach (array('grid' => 'fa-th-large', 'list' => 'fa-list') as $mode => $icon) : ?>
+                <button type="submit" class="btn btn-sm btn-outline-dark mntec-resource-view" name="<?php echo esc_attr($key . '[view]'); ?>" value="<?php echo esc_attr($mode); ?>" aria-label="<?php echo esc_attr(ucfirst($mode) . ' view'); ?>" aria-pressed="<?php echo $view === $mode ? 'true' : 'false'; ?>"><span class="fas <?php echo esc_attr($icon); ?>" aria-hidden="true"></span></button>
+                <?php endforeach; ?>
+            </div>
+        </form>
+        </div>
         <?php if ($query->have_posts()) : ?>
-            <div class="mntec-resource-grid"><?php while ($query->have_posts()) { $query->the_post(); mntec_resource_card(get_the_ID(), $options['show_image']); } ?></div>
+            <div class="mntec-resource-grid<?php echo $view === 'list' ? ' mntec-resource-list' : ''; ?>"><?php while ($query->have_posts()) { $query->the_post(); mntec_resource_card(get_the_ID(), $options['show_image']); } ?></div>
         <?php else : ?><p>No results match these filters. Try changing your selections.</p><?php endif; ?>
         <?php if ($query->max_num_pages > 1) : ?>
             <nav class="mntec-resource-pagination" aria-label="Results pages">
             <?php
                 $pagination_state = $selected;
+                $pagination_state['sort'] = $sort;
+                $pagination_state['view'] = $view;
                 $pagination_state['page'] = 999999999;
                 $pagination_url = add_query_arg($key, $pagination_state, $base_url);
                 echo wp_kses_post(paginate_links(array(

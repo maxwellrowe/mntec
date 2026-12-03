@@ -99,7 +99,7 @@ try {
     $_GET = array('mr_first' => array('page' => 2));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed, 'visible' => array(), 'per_page' => 12));
     resource_check(substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 2, 'Second page contains remaining results');
-    resource_check(strpos($html, '<form') === false, 'Master filter switch hides form');
+    resource_check(strpos($html, 'class="mntec-resource-filters"') === false, 'Master filter switch hides form');
     $_GET = array('mr_first' => array('audience' => array($other), 'page' => 999999));
     $html = resource_render(array('id' => 'first', 'fixed' => $fixed, 'visible' => array(), 'per_page' => 12));
     resource_check(strpos($html, 'QA Resource 15') === false && substr_count($html, 'class="card rounded-0 border-dark mntec-resource-card"') === 2, 'Hidden visitor filters ignored and stale page clamped without escaping scope');
@@ -121,6 +121,13 @@ try {
     resource_check(strpos($html, 'href="' . esc_url(get_term_link($child, 'audience')) . '"') !== false, 'Audience badges fall back to the term archive without a landing page');
     ob_start(); mntec_resource_card($posts[0]); $html = ob_get_clean();
     resource_check(substr_count($html, '<a ') === 1 && strpos($html, 'background-color:#123456') !== false, 'Cards are single links with colored, unlinked audience badges');
+    $_GET = array('mr_sort_test' => array('sort' => 'title_desc', 'view' => 'list'));
+    $html = resource_render(array('id' => 'sort_test', 'fixed' => $fixed, 'visible' => array(), 'per_page' => 48));
+    resource_check(strpos($html, 'mntec-resource-grid mntec-resource-list') !== false && strpos($html, 'mntec-resource-controls') !== false, 'List and sort controls work with filters hidden');
+    resource_check(strpos($html, '>QA Resource 9</h2>') < strpos($html, '>QA Resource 0</h2>'), 'Descending title sort orders the full collection');
+    $_GET = array();
+    $html = resource_render(array('id' => 'sort_test', 'fixed' => $fixed, 'per_page' => 48));
+    resource_check(strpos($html, 'mntec-resource-grid mntec-resource-list') === false && strpos($html, '>QA Resource 0</h2>') < strpos($html, '>QA Resource 9</h2>'), 'Listings default to A–Z and grid view');
     $unassigned = wp_insert_post(array('post_type' => 'resource', 'post_status' => 'publish', 'post_title' => 'QA Untagged'));
     $posts[] = $unassigned;
     ob_start(); mntec_resource_card($unassigned); mntec_resources_related($unassigned); $html = ob_get_clean();
