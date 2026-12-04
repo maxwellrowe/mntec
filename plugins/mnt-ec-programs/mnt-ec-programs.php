@@ -8,6 +8,7 @@
 
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/community-of-practice.php';
+require_once __DIR__ . '/includes/admin-listing-type.php';
 
 /* Admin Form Design css */
 function enqueue_admin_styles() {
